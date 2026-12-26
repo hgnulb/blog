@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    
+    
+    <title>LeetCode 631. 设计 Excel 求和公式 | 走在修行的大街上</title>
+    <meta charset="utf-8" />
+<meta content="width=device-width, initial-scale=1" name="viewport" />
+<meta content="#fdfdf7" name="theme-color" />
+<meta
+  content="HGNULB,哈希表,图,字符串,拓扑排序,数组,矩阵,设计"
+  name="keywords"
+/>
+
+<!-- Begin Jekyll SEO tag v2.9.0 -->
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="LeetCode 631. 设计 Excel 求和公式" />
+<meta name="author" content="HGNULB" />
+<meta property="og:locale" content="zh_CN" />
+<meta name="description" content="题目描述" />
+<meta name="twitter:description" property="og:description" content="题目描述" />
+<link rel="canonical" href="https://hgnulb.github.io/blog/2026/37121386" />
+<meta property="og:url" content="https://hgnulb.github.io/blog/2026/37121386" />
+<meta property="og:site_name" content="走在修行的大街上" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2024-06-18T16:46:45+08:00" />
+<meta property="article:modified_time" content="2024-06-18T16:46:45+08:00" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="LeetCode 631. 设计 Excel 求和公式" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"HGNULB"},"dateModified":"2024-06-18T16:46:45+08:00","datePublished":"2024-06-18T16:46:45+08:00","description":"题目描述","headline":"LeetCode 631. 设计 Excel 求和公式","mainEntityOfPage":{"@type":"WebPage","@id":"https://hgnulb.github.io/blog/2026/37121386"},"url":"https://hgnulb.github.io/blog/2026/37121386"}</script>
+<!-- End Jekyll SEO tag -->
+
+<link href="/blog/assets/images/theme/profile.jpg?v=04ad95c24d11" rel="icon" type="image/jpeg" />
+
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link
+  rel="preload"
+  href="https://cdn.jsdelivr.net/gh/hgnulb/blog@gh-pages/assets/libs/fonts/anthropic/AnthropicSerifVariable-Text.woff2"
+  as="font"
+  type="font/woff2"
+  crossorigin
+/>
+<link href="/blog/assets/libs/modern-normalize.css" rel="stylesheet" />
+<link href="/blog/assets/css/blog.css?v=f763f7bd126c" rel="stylesheet" type="text/css" />
+<meta
+  name="site-config"
+  content="[{&quot;name&quot;:&quot;LeetCode&quot;,&quot;group&quot;:&quot;problem&quot;},{&quot;name&quot;:&quot;CodeTop&quot;,&quot;group&quot;:&quot;problem&quot;},{&quot;name&quot;:&quot;历史考题&quot;,&quot;group&quot;:&quot;problem&quot;},{&quot;name&quot;:&quot;补充题&quot;,&quot;group&quot;:&quot;problem&quot;},{&quot;name&quot;:&quot;会员题&quot;,&quot;group&quot;:&quot;problem&quot;},{&quot;name&quot;:&quot;简单&quot;,&quot;group&quot;:&quot;difficulty&quot;,&quot;priority&quot;:1,&quot;code&quot;:&quot;easy&quot;,&quot;icon&quot;:&quot;xhs_emoji_xhs_54&quot;},{&quot;name&quot;:&quot;中等&quot;,&quot;group&quot;:&quot;difficulty&quot;,&quot;priority&quot;:2,&quot;code&quot;:&quot;medium&quot;,&quot;icon&quot;:&quot;xhs_emoji_xhs_25&quot;},{&quot;name&quot;:&quot;困难&quot;,&quot;group&quot;:&quot;difficulty&quot;,&quot;priority&quot;:3,&quot;code&quot;:&quot;hard&quot;,&quot;icon&quot;:&quot;xhs_emoji_xhs_55&quot;},{&quot;name&quot;:&quot;已解决&quot;,&quot;group&quot;:&quot;completion&quot;},{&quot;name&quot;:&quot;未解决&quot;,&quot;group&quot;:&quot;completion&quot;},{&quot;name&quot;:&quot;已掌握&quot;,&quot;group&quot;:&quot;status&quot;,&quot;priority&quot;:3,&quot;stars&quot;:1},{&quot;name&quot;:&quot;需复习&quot;,&quot;group&quot;:&quot;status&quot;,&quot;priority&quot;:2,&quot;stars&quot;:2},{&quot;name&quot;:&quot;需加强&quot;,&quot;group&quot;:&quot;status&quot;,&quot;priority&quot;:1,&quot;stars&quot;:3},{&quot;name&quot;:&quot;待学习&quot;,&quot;group&quot;:&quot;status&quot;,&quot;priority&quot;:0,&quot;stars&quot;:0},{&quot;name&quot;:&quot;L9&quot;,&quot;group&quot;:&quot;frequency&quot;,&quot;minimum&quot;:500,&quot;display_name&quot;:&quot;500+&quot;},{&quot;name&quot;:&quot;L8&quot;,&quot;group&quot;:&quot;frequency&quot;,&quot;minimum&quot;:200,&quot;display_name&quot;:&quot;200–499&quot;},{&quot;name&quot;:&quot;L7&quot;,&quot;group&quot;:&quot;frequency&quot;,&quot;minimum&quot;:100,&quot;display_name&quot;:&quot;100–199&quot;},{&quot;name&quot;:&quot;L6&quot;,&quot;group&quot;:&quot;frequency&quot;,&quot;minimum&quot;:50,&quot;display_name&quot;:&quot;50–99&quot;},{&quot;name&quot;:&quot;L5&quot;,&quot;group&quot;:&quot;frequency&quot;,&quot;minimum&quot;:20,&quot;display_name&quot;:&quot;20–49&quot;},{&quot;name&quot;:&quot;L4&quot;,&quot;group&quot;:&quot;frequency&quot;,&quot;minimum&quot;:10,&quot;display_name&quot;:&quot;10–19&quot;},{&quot;name&quot;:&quot;L3&quot;,&quot;group&quot;:&quot;frequency&quot;,&quot;minimum&quot;:5,&quot;display_name&quot;:&quot;5–9&quot;},{&quot;name&quot;:&quot;L2&quot;,&quot;group&quot;:&quot;frequency&quot;,&quot;minimum&quot;:2,&quot;display_name&quot;:&quot;2–4&quot;},{&quot;name&quot;:&quot;L1&quot;,&quot;group&quot;:&quot;frequency&quot;,&quot;minimum&quot;:1,&quot;display_name&quot;:&quot;1&quot;},{&quot;name&quot;:&quot;LeetCode 75&quot;,&quot;group&quot;:&quot;study_plan&quot;},{&quot;name&quot;:&quot;LeetCode 热题 100&quot;,&quot;group&quot;:&quot;study_plan&quot;},{&quot;name&quot;:&quot;面试经典 150 题&quot;,&quot;group&quot;:&quot;study_plan&quot;},{&quot;name&quot;:&quot;119 经典题变种挑战&quot;,&quot;group&quot;:&quot;study_plan&quot;},{&quot;name&quot;:&quot;剑指 Offer&quot;,&quot;group&quot;:&quot;study_plan&quot;},{&quot;name&quot;:&quot;剑指 Offer（专项突击版）&quot;,&quot;group&quot;:&quot;study_plan&quot;},{&quot;name&quot;:&quot;剑指 Offer（第 2 版）&quot;,&quot;group&quot;:&quot;study_plan&quot;},{&quot;name&quot;:&quot;程序员面试金典（第 6 版）&quot;,&quot;group&quot;:&quot;study_plan&quot;},{&quot;name&quot;:&quot;数据结构与算法&quot;,&quot;group&quot;:&quot;notes&quot;},{&quot;name&quot;:&quot;基础数据结构&quot;,&quot;group&quot;:&quot;notes&quot;},{&quot;name&quot;:&quot;核心高频算法&quot;,&quot;group&quot;:&quot;notes&quot;},{&quot;name&quot;:&quot;高频综合题型&quot;,&quot;group&quot;:&quot;notes&quot;},{&quot;name&quot;:&quot;常见进阶算法&quot;,&quot;group&quot;:&quot;notes&quot;},{&quot;name&quot;:&quot;工具&quot;,&quot;group&quot;:&quot;notes&quot;},{&quot;name&quot;:&quot;Java 专题&quot;,&quot;group&quot;:&quot;notes&quot;},{&quot;name&quot;:&quot;设计模式&quot;,&quot;group&quot;:&quot;notes&quot;},{&quot;name&quot;:&quot;腾讯&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;字节跳动&quot;,&quot;group&quot;:&quot;company&quot;,&quot;display_name&quot;:&quot;字节&quot;},{&quot;name&quot;:&quot;阿里巴巴&quot;,&quot;group&quot;:&quot;company&quot;,&quot;display_name&quot;:&quot;阿里&quot;},{&quot;name&quot;:&quot;华为&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;微软&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;亚马逊&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;美团&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;拼多多&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;京东&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;小米&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;百度&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;网易&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;小红书&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;快手&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;滴滴&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;携程&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;哔哩哔哩&quot;,&quot;group&quot;:&quot;company&quot;,&quot;display_name&quot;:&quot;B站&quot;},{&quot;name&quot;:&quot;虾皮&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;金山&quot;,&quot;group&quot;:&quot;company&quot;,&quot;default_sort&quot;:&quot;date&quot;},{&quot;name&quot;:&quot;商汤&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;旷视&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;新浪&quot;,&quot;group&quot;:&quot;company&quot;,&quot;default_sort&quot;:&quot;date&quot;},{&quot;name&quot;:&quot;陌陌&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;猿辅导&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;作业帮&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;图森&quot;,&quot;group&quot;:&quot;company&quot;}]"
+  data-asset-prefix="https://cdn.jsdelivr.net/gh/hgnulb/blog@gh-pages"
+  data-search-url="/blog/posts.json"
+  data-search-not-found="抱歉，没有找到相关内容"
+/>
+
+  </head>
+  
+  
+  <body class="has-sidebar-toc">
+    <a class="skip-link" href="#main-content">跳到正文</a>
+<div
+  class="search-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-label="搜索文章"
+  aria-hidden="true"
+  inert
+>
+  <div class="search-modal-content" role="document">
+    <div class="search-control">
+      <label class="sr-only" for="search-input">搜索标题、标签、分类…</label>
+      <i
+        class="theme-icon theme_magnifying-glass search-leading-icon theme-icon-16 theme-icon-muted"
+        aria-hidden="true"
+      ></i>
+      <input
+        id="search-input"
+        aria-controls="results-container"
+        aria-describedby="search-status"
+        autocomplete="off"
+        autocapitalize="none"
+        data-1p-ignore="true"
+        data-bwignore="true"
+        data-form-type="other"
+        data-lpignore="true"
+        enterkeyhint="search"
+        inputmode="search"
+        name="site-search"
+        placeholder="搜索标题、标签、分类…"
+        role="searchbox"
+        spellcheck="false"
+        tabindex="-1"
+        type="search"
+      />
+      <button class="btn-close" type="button" aria-label="关闭搜索">
+        <i class="theme-icon theme_x" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="search-results">
+      <p class="search-status sr-only" id="search-status" aria-live="polite" aria-atomic="true"></p>
+      <ul id="results-container" aria-label="搜索结果"></ul>
+    </div>
+  </div>
+</div>
+
+<div id="page">
+  
+
+
+
+
+<header class="site-header">
+  <nav class="nav-global">
+    <div class="logo">
+      <button
+        class="btn-menu"
+        type="button"
+        aria-label="打开菜单"
+        aria-expanded="false"
+        aria-controls="mobile-menu-panel"
+      >
+        <i class="theme-icon theme_list" aria-hidden="true"></i>
+      </button>
+      <a
+        class="logo-link"
+        href="/blog/"
+        title="笔记共 41 篇"
+        aria-label="走在修行的大街上 博客首页"
+      >
+        <img
+          class="site-avatar"
+          src="/blog/assets/images/theme/profile.jpg"
+          alt=""
+          width="36"
+          height="36"
+        />
+        <span
+          class="site-greeting"
+          data-site-greeting
+          data-blog-name="走在修行的大街上"
+        >
+          <noscript>走在修行的大街上</noscript>
+        </span>
+        <script>
+  ;(function initSiteGreeting() {
+    const greeting = document.querySelector('[data-site-greeting]')
+    if (!greeting) return
+
+    const periods = [
+      [5, '夜深了'],
+      [9, '早上好', '早安'],
+      [11, '上午好'],
+      [14, '中午好'],
+      [18, '下午好'],
+      [23, '晚上好'],
+      [24, '夜深了'],
+    ]
+    const weekdays = { 0: '周末愉快', 4: '周四愉快', 5: '周五快乐', 6: '周末愉快' }
+    const key = 'blog:greeting'
+    let timer
+
+    function choose(options, until) {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(key))
+        if (saved?.until === until && options.includes(saved.text)) return saved.text
+
+        const text = options[Math.floor(Math.random() * options.length)]
+        sessionStorage.setItem(key, JSON.stringify({ until, text }))
+        return text
+      } catch {
+        return options[0]
+      }
+    }
+
+    function update() {
+      const now = new Date()
+      const hour = now.getHours()
+      const [endHour, ...options] = periods.find(([end]) => hour < end)
+      const day = now.getDay()
+      const special = day === 5 && hour >= 18 ? '周末愉快' : weekdays[day]
+      if (special && hour >= 5 && hour < 23) options.push(special)
+      options.push('欢迎回来')
+
+      const until = new Date(now).setHours(endHour, 0, 0, 0)
+      greeting.textContent = `${choose(options, until)}，${greeting.dataset.blogName}`
+      clearTimeout(timer)
+      timer = setTimeout(update, until - now.getTime())
+    }
+
+    update()
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) update()
+    })
+  })()
+</script>
+
+      </a>
+      <button
+        class="btn-search"
+        type="button"
+        aria-label="搜索"
+      >
+        <i class="theme-icon theme_magnifying-glass" aria-hidden="true"></i>
+      </button>
+    </div>
+    <ul>
+      
+        
+        
+        
+        
+        <li>
+          <a
+            class="nav-link"
+            href="/blog/"
+            title="笔记共 41 篇"
+          >
+            <i class="theme-icon theme_books-outline" aria-hidden="true"></i>
+            <span>笔记</span>
+          </a>
+        </li>
+      
+        
+        
+        
+        
+        <li>
+          <a
+            class="nav-link is-active"
+            href="/blog/problems/" aria-current="page"
+            title="题库共 1542 篇题解"
+          >
+            <i class="theme-icon theme_code" aria-hidden="true"></i>
+            <span>题库</span>
+          </a>
+        </li>
+      
+        
+        
+        
+        
+        <li>
+          <a
+            class="nav-link"
+            href="/blog/categories/"
+            title="分类数 65"
+          >
+            <i class="theme-icon theme_folder-simple" aria-hidden="true"></i>
+            <span>分类</span>
+          </a>
+        </li>
+      
+        
+        
+        
+        
+        <li>
+          <a
+            class="nav-link"
+            href="/blog/tags/"
+            title="标签数 90"
+          >
+            <i class="theme-icon theme_bookmark-simple" aria-hidden="true"></i>
+            <span>标签</span>
+          </a>
+        </li>
+      
+        
+        
+        
+        
+        <li>
+          <a
+            class="nav-link"
+            href="/blog/archives/"
+            title="归档月数 81"
+          >
+            <i class="theme-icon theme_archive" aria-hidden="true"></i>
+            <span>归档</span>
+          </a>
+        </li>
+      
+      <li class="nav-search-item">
+        <button
+          class="btn-search nav-search nav-link nav-search-trigger"
+          type="button"
+          aria-label="搜索文章"
+          title="搜索文章（⌘K）"
+        >
+          <i class="theme-icon theme_magnifying-glass theme-icon-16" aria-hidden="true"></i>
+          <span class="nav-search-label">搜索...</span>
+          <kbd class="nav-search-shortcut" aria-label="Command + K">
+            <i class="theme-icon theme_command theme-icon-14" aria-hidden="true"></i>
+            <i class="theme-icon theme_letter-k theme-icon-14" aria-hidden="true"></i>
+          </kbd>
+        </button>
+      </li>
+      <li>
+        <a
+          class="nav-link nav-icon-link"
+          href="https://github.com/hgnulb"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="GitHub（新窗口打开）"
+          title="GitHub"
+        >
+          <i class="theme-icon theme_github theme-icon-28" aria-hidden="true"></i>
+        </a>
+      </li>
+    </ul>
+    <button
+      class="mobile-menu-backdrop"
+      type="button"
+      aria-label="关闭菜单"
+      tabindex="-1"
+      data-mobile-menu-backdrop
+    ></button>
+    <div
+      class="mobile-menu-panel"
+      id="mobile-menu-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="mobile-menu-title"
+      aria-hidden="true"
+      tabindex="-1"
+      inert
+    >
+      <section class="mobile-menu-profile" aria-labelledby="mobile-menu-title">
+        <a
+          class="mobile-menu-profile-home"
+          href="/blog/"
+          aria-label="返回博客首页"
+        >
+          <img
+            class="mobile-menu-profile-avatar"
+            src="/blog/assets/images/theme/profile.jpg"
+            alt=""
+            width="56"
+            height="56"
+          />
+        </a>
+        <div class="mobile-menu-identity">
+          <p class="mobile-menu-title" id="mobile-menu-title">走在修行的大街上</p>
+          <p class="mobile-menu-handle">@hgnulb</p>
+          <p class="mobile-menu-signature">选择比努力更重要，观念比选择更重要。</p>
+        </div>
+        <dl class="mobile-menu-stats" aria-label="博客统计">
+          <div>
+            <dt>笔记</dt>
+            <dd>
+              <a
+                href="/blog/"
+                aria-label="查看 41 篇笔记"
+              >41</a>
+            </dd>
+          </div>
+          <div>
+            <dt>题库</dt>
+            <dd>
+              <a
+                href="/blog/problems/"
+                aria-label="查看题库 1542 篇题解"
+              >1542</a>
+            </dd>
+          </div>
+          <div>
+            <dt>分类</dt>
+            <dd>
+              <a
+                href="/blog/categories/"
+                aria-label="查看 65 个分类"
+              >65</a>
+            </dd>
+          </div>
+          <div>
+            <dt>标签</dt>
+            <dd>
+              <a
+                href="/blog/tags/"
+                aria-label="查看 90 个标签"
+              >90</a>
+            </dd>
+          </div>
+          <div>
+            <dt>归档</dt>
+            <dd>
+              <a
+                href="/blog/archives/"
+                aria-label="查看 81 个月的归档"
+              >81</a>
+            </dd>
+          </div>
+        </dl>
+      </section>
+      <nav class="mobile-menu-links" aria-label="移动端导航">
+        <ul>
+          
+            
+            
+            <li>
+              <a
+                class="nav-link"
+                href="/blog/"
+              >
+                
+                  <i class="theme-icon theme_books-outline" aria-hidden="true"></i>
+                
+                <span class="mobile-menu-link-label">笔记</span>
+              </a>
+            </li>
+          
+            
+            
+            <li>
+              <a
+                class="nav-link is-active"
+                href="/blog/problems/" aria-current="page"
+              >
+                
+                  <i class="theme-icon theme_code" aria-hidden="true"></i>
+                
+                <span class="mobile-menu-link-label">题库</span>
+              </a>
+            </li>
+          
+            
+            
+            <li>
+              <a
+                class="nav-link"
+                href="/blog/categories/"
+              >
+                
+                  <i class="theme-icon theme_folder-simple" aria-hidden="true"></i>
+                
+                <span class="mobile-menu-link-label">分类</span>
+              </a>
+            </li>
+          
+            
+            
+            <li>
+              <a
+                class="nav-link"
+                href="/blog/tags/"
+              >
+                
+                  <i class="theme-icon theme_bookmark-simple" aria-hidden="true"></i>
+                
+                <span class="mobile-menu-link-label">标签</span>
+              </a>
+            </li>
+          
+            
+            
+            <li>
+              <a
+                class="nav-link"
+                href="/blog/archives/"
+              >
+                
+                  <i class="theme-icon theme_archive" aria-hidden="true"></i>
+                
+                <span class="mobile-menu-link-label">归档</span>
+              </a>
+            </li>
+          
+          <li>
+            <a
+              class="nav-link"
+              href="https://github.com/hgnulb"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub（新窗口打开）"
+            >
+              <i class="theme-icon theme_github" aria-hidden="true"></i>
+              <span class="mobile-menu-link-label">GitHub</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <button class="mobile-menu-close sr-only" type="button" data-mobile-menu-close>
+        关闭导航菜单
+      </button>
+    </div>
+  </nav>
+</header>
+
+  <main class="body" id="main-content" tabindex="-1">
+    <div class="main-content">
+      
+
+
+<article
+  class="article-body layout-article"
+  data-blockquote-color=""
+>
+  <div class="article-inner">
+    <header class="page-header">
+      <h1 class="entry-title" data-title="LeetCode 631. 设计 Excel 求和公式">
+        
+        
+          <a
+            class="problem-link"
+            href="https://leetcode.cn/problems/design-excel-sum-formula/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="在新标签页打开原题"
+            >LeetCode 631. 设计 Excel 求和公式&nbsp;<i
+              class="theme-icon theme_arrow-right"
+              aria-hidden="true"
+            ></i></a>
+        
+      </h1>
+    </header>
+    <div class="meta">
+  <section class="post-date-publish" aria-label="文章发布信息">
+    <span class="post-meta-pill post-meta-published">
+      <i class="theme-icon theme_calendar-blank theme-icon-16 theme-icon-muted" aria-hidden="true"></i>
+      <time
+        class="date-pub updated"
+        title="2024-06-18 16:46:45"
+        datetime="2024-06-18T16:46:45+08:00"
+      >
+        2024-06-18
+      </time>
+    </span>
+    <span class="post-meta-pill post-meta-author">
+      <i class="theme-icon theme_user theme-icon-16 theme-icon-muted" aria-hidden="true"></i>
+      <a class="author" href="/blog/" rel="author">
+        HGNULB
+      </a>
+    </span>
+    
+  
+  
+  
+  
+    <span
+      class="post-meta-pill post-meta-reading-time"
+      title="正文 1222 字 · 英文 164 词 · 代码 118 行"
+      aria-label="预计阅读时间约 8 分钟，正文 1222 字 · 英文 164 词 · 代码 118 行"
+    >
+      <i class="theme-icon theme_clock-countdown theme-icon-16 theme-icon-muted" aria-hidden="true"></i>
+      <span>约 8 分钟</span>
+    </span>
+  
+
+
+    
+      
+        <span class="post-meta-problem">
+          
+            <span class="post-meta-pill post-meta-difficulty">
+              <i
+    class="emoji difficulty-icon xhs_emoji_xhs_55"
+    role="img"
+    aria-label="难度：困难"
+    title="困难"
+  ></i><span aria-hidden="true">困难</span>
+            </span>
+          
+          
+            <span class="post-meta-pill post-meta-frequency" title="CodeTop 总考察次数">
+              <i
+                class="theme-icon theme_frequency-bars theme-icon-16 theme-icon-muted"
+                aria-hidden="true"
+              ></i>
+              <span>考察 2 次</span>
+            </span>
+          
+        </span>
+      
+    
+  </section>
+  
+    <details class="post-meta-details">
+      <summary class="post-meta-details-summary">
+        <span class="post-meta-details-heading">
+          <span>文章信息</span>
+          <span class="post-meta-details-count">
+            8 个分类
+            
+              <span aria-hidden="true"> · </span>
+            
+            7 个标签
+          </span>
+        </span>
+        <i
+          class="theme-icon theme_caret-down post-meta-details-chevron theme-icon-12 theme-icon-muted"
+          aria-hidden="true"
+        ></i>
+      </summary>
+      <div class="post-meta-details-content">
+        
+          
+
+
+
+
+
+          
+          
+            <div class="post-list-linear">
+              <div class="post-list-head">分类</div>
+              <div class="post-meta-badges">
+                
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/5493192774/" title="LeetCode">
+    LeetCode
+  </a>
+
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/3041435812/" title="CodeTop">
+    CodeTop
+  </a>
+
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/0248066872/" title="会员题">
+    会员题
+  </a>
+
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/0406920476/" title="困难">
+    困难
+  </a>
+
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/7437809238/" title="未解决">
+    未解决
+  </a>
+
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/9045593873/" title="待学习">
+    待学习
+  </a>
+
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/0238059382/" title="2–4">
+    2–4
+  </a>
+
+
+              </div>
+            </div>
+          
+            <div class="post-list-linear">
+              <div class="post-list-head">公司</div>
+              <div class="post-meta-badges">
+                
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/1091248904/" title="字节">
+    字节
+  </a>
+
+
+              </div>
+            </div>
+          
+        
+        
+          
+
+
+
+
+
+          <div class="post-list-tag post-list-linear">
+            <div class="post-list-head">标签</div>
+            <div class="post-meta-badges">
+              
+  
+  
+  <a class="post-meta-badge" href="/blog/tags/4619169239/" title="数组">
+    数组
+  </a>
+
+  
+  
+  <a class="post-meta-badge" href="/blog/tags/5573589085/" title="字符串">
+    字符串
+  </a>
+
+  
+  
+  <a class="post-meta-badge" href="/blog/tags/5463098734/" title="哈希表">
+    哈希表
+  </a>
+
+  
+  
+  <a class="post-meta-badge" href="/blog/tags/9242240291/" title="矩阵">
+    矩阵
+  </a>
+
+  
+  
+  <a class="post-meta-badge" href="/blog/tags/9802070269/" title="设计">
+    设计
+  </a>
+
+  
+  
+  <a class="post-meta-badge" href="/blog/tags/5789791753/" title="图">
+    图
+  </a>
+
+  
+  
+  <a class="post-meta-badge" href="/blog/tags/1845450306/" title="拓扑排序">
+    拓扑排序
+  </a>
+
+
+            </div>
+          </div>
+        
+      </div>
+    </details>
+  
+</div>
+
+    <h2 id="题目描述">
+<a class="anchor" href="#%E9%A2%98%E7%9B%AE%E6%8F%8F%E8%BF%B0" aria-hidden="true"><span class="octicon octicon-link"></span></a>题目描述</h2>
+
+<blockquote>
+  <p>实现电子表格 <code>Excel(height,width)</code>，行号从 1 开始，列从 A 到 <code>width</code>，所有单元格初始为 0。</p>
+
+  <ul>
+    <li>
+<code>set(row,column,val)</code> 写入数值并覆盖原公式。</li>
+    <li>
+<code>get(row,column)</code> 读取当前值。</li>
+    <li>
+<code>sum(row,column,numbers)</code> 在该格保存求和公式，返回当前结果。每项引用一个单元格或一个包含边界的矩形区域。</li>
+  </ul>
+
+  <p>被引用的值改变后，公式的结果也要随之改变。重叠引用要重复计数。</p>
+</blockquote>
+
+<p><strong>示例 1：</strong></p>
+
+<blockquote>
+  <p><strong>输入：</strong> <code>Excel(3,"C")</code> → <code>set(1,"A",2)</code> → <code>sum(3,"C",["A1","A1:B2"])</code> → <code>set(2,"B",5)</code> → <code>get(3,"C")</code><br>
+<strong>输出：</strong> <code>[4,9]</code><br>
+<strong>解释：</strong> A1 被计算两次。B2 改成 5 后，C3 由 4 变成 9。</p>
+</blockquote>
+
+<p><strong>示例 2：</strong></p>
+
+<blockquote>
+  <p><strong>输入：</strong> <code>Excel(2,"B")</code> → <code>set(1,"B",3)</code> → <code>sum(2,"A",["B1"])</code> → <code>set(2,"A",8)</code> → <code>get(2,"A")</code><br>
+<strong>输出：</strong> <code>[3,8]</code><br>
+<strong>解释：</strong> 直接写入 8 后，A2 原来的公式被覆盖。</p>
+</blockquote>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+  <li>行数为 1～26，列标在 A～Z 之间，写入值为 -100～100。</li>
+  <li>每个公式有 1～5 项引用，不会出现循环依赖。最多调用 100 次。</li>
+  <li>示例输出只列出有返回值的操作结果。</li>
+</ul>
+
+<h2 id="解法依赖表--递归求值">
+<a class="anchor" href="#%E8%A7%A3%E6%B3%95%E4%BE%9D%E8%B5%96%E8%A1%A8--%E9%80%92%E5%BD%92%E6%B1%82%E5%80%BC" aria-hidden="true"><span class="octicon octicon-link"></span></a>解法：依赖表 + 递归求值</h2>
+
+<h3 id="核心思想">
+<a class="anchor" href="#%E6%A0%B8%E5%BF%83%E6%80%9D%E6%83%B3" aria-hidden="true"><span class="octicon octicon-link"></span></a>核心思想</h3>
+
+<p>实现一张初值全为 0 的表格。<code>set</code> 写入数字，<code>get</code> 读取当前值，<code>sum</code> 保存求和公式并返回结果。引用的区域有重叠就重复相加，引用格改动后，下次读取也要得到新结果。</p>
+
+<p>假设 <code>A1 = 2</code>，其他格都是 0。让 <code>C3</code> 对 <code>A1</code> 和 <code>A1:B2</code> 求和。<code>A1</code> 单独出现一次，又在矩形里出现一次，所以结果是 4。若把 <code>A1</code> 改成 5，再读 <code>C3</code> 应该得到 10。光把第一次算出的 4 写进表里，就没法跟着更新了。</p>
+
+<p>因此普通格在 <code>values</code> 里存数字，公式格在 <code>formula</code> 里存一张清单，写明每个格子要加几次。上例中的 <code>A1</code> 记 2 次，<code>B1</code>、<code>A2</code>、<code>B2</code> 各记 1 次。读 <code>C3</code> 时再逐项取最新值，乘上次数后相加。</p>
+
+<p>清单里的格子也可能有公式，沿着引用继续往下算就行。题目保证没有循环引用，最终会读到普通数字。同一次查询中若两条路径都用到同一个公式格，用 <code>memo</code> 记下它算出的值，第二次直接用。下次查询换一张空表，就不用逐个通知哪些格子变了。</p>
+
+<ol>
+  <li>直接拿 <code>A1</code>、<code>B2</code> 这样的名字查表。题目保证行列合法，没写过的格子就读作 0，无需预先创建每个格子。</li>
+  <li>执行 <code>set</code> 时，先删掉目标格的旧公式，再把新数值写入 <code>values</code>。</li>
+  <li>执行 <code>get</code> 时新建 <code>memo</code>，从目标格开始调用 <code>dfs</code>。</li>
+  <li>执行 <code>sum</code> 时，把每项引用拆成起点和终点，单格两端相同。逐行逐列走完整个矩形，在 <code>refs</code> 中累加每个格子被引用的次数。用新清单替换旧公式，再调用 <code>get</code>。</li>
+  <li>
+<code>dfs</code> 先查 <code>memo</code>。普通格直接返回数值，公式格递归求各引用格的值，分别乘上次数后求和，记入 <code>memo</code> 再返回。</li>
+</ol>
+
+<h3 id="代码实现">
+<a class="anchor" href="#%E4%BB%A3%E7%A0%81%E5%AE%9E%E7%8E%B0" aria-hidden="true"><span class="octicon octicon-link"></span></a>代码实现</h3>
+
+<div class="language-java highlighter-shiki"><pre class="shiki light-plus" style="background-color:#FFFFFF;color:#000000" tabindex="0"><code><span class="line"><span style="color:#0000FF">class</span><span style="color:#267F99"> Excel</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#0000FF">    private</span><span style="color:#0000FF"> final</span><span style="color:#267F99"> Map</span><span style="color:#000000">&lt;</span><span style="color:#267F99">String</span><span style="color:#000000">, </span><span style="color:#267F99">Integer</span><span style="color:#000000">&gt; </span><span style="color:#001080">values</span><span style="color:#000000"> = </span><span style="color:#AF00DB">new</span><span style="color:#267F99"> HashMap</span><span style="color:#000000">&lt;&gt;();</span></span>
+<span class="line"><span style="color:#0000FF">    private</span><span style="color:#0000FF"> final</span><span style="color:#267F99"> Map</span><span style="color:#000000">&lt;</span><span style="color:#267F99">String</span><span style="color:#000000">, </span><span style="color:#267F99">Map</span><span style="color:#000000">&lt;</span><span style="color:#267F99">String</span><span style="color:#000000">, </span><span style="color:#267F99">Integer</span><span style="color:#000000">&gt;&gt; </span><span style="color:#001080">formula</span><span style="color:#000000"> = </span><span style="color:#AF00DB">new</span><span style="color:#267F99"> HashMap</span><span style="color:#000000">&lt;&gt;();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">    public</span><span style="color:#795E26"> Excel</span><span style="color:#000000">(</span><span style="color:#267F99">int</span><span style="color:#001080"> height</span><span style="color:#000000">, </span><span style="color:#267F99">char</span><span style="color:#001080"> width</span><span style="color:#000000">) {}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">    private</span><span style="color:#267F99"> String</span><span style="color:#795E26"> name</span><span style="color:#000000">(</span><span style="color:#267F99">int</span><span style="color:#001080"> row</span><span style="color:#000000">, </span><span style="color:#267F99">char</span><span style="color:#001080"> column</span><span style="color:#000000">) {</span></span>
+<span class="line"><span style="color:#AF00DB">        return</span><span style="color:#001080"> String</span><span style="color:#000000">.</span><span style="color:#795E26">valueOf</span><span style="color:#000000">(column) + row;</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">    public</span><span style="color:#267F99"> void</span><span style="color:#795E26"> set</span><span style="color:#000000">(</span><span style="color:#267F99">int</span><span style="color:#001080"> row</span><span style="color:#000000">, </span><span style="color:#267F99">char</span><span style="color:#001080"> column</span><span style="color:#000000">, </span><span style="color:#267F99">int</span><span style="color:#001080"> val</span><span style="color:#000000">) {</span></span>
+<span class="line"><span style="color:#267F99">        String</span><span style="color:#001080"> cell</span><span style="color:#000000"> = </span><span style="color:#795E26">name</span><span style="color:#000000">(row, column);</span></span>
+<span class="line"><span style="color:#008000">        // 写入数字后，旧公式不再生效。</span></span>
+<span class="line"><span style="color:#001080">        formula</span><span style="color:#000000">.</span><span style="color:#795E26">remove</span><span style="color:#000000">(cell);</span></span>
+<span class="line"><span style="color:#001080">        values</span><span style="color:#000000">.</span><span style="color:#795E26">put</span><span style="color:#000000">(cell, val);</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">    public</span><span style="color:#267F99"> int</span><span style="color:#795E26"> get</span><span style="color:#000000">(</span><span style="color:#267F99">int</span><span style="color:#001080"> row</span><span style="color:#000000">, </span><span style="color:#267F99">char</span><span style="color:#001080"> column</span><span style="color:#000000">) {</span></span>
+<span class="line"><span style="color:#008000">        // 每次查询重新计算，避免引用格改动后还读到旧结果。</span></span>
+<span class="line"><span style="color:#AF00DB">        return</span><span style="color:#795E26"> dfs</span><span style="color:#000000">(</span><span style="color:#795E26">name</span><span style="color:#000000">(row, column), </span><span style="color:#AF00DB">new</span><span style="color:#267F99"> HashMap</span><span style="color:#000000">&lt;&gt;());</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">    public</span><span style="color:#267F99"> int</span><span style="color:#795E26"> sum</span><span style="color:#000000">(</span><span style="color:#267F99">int</span><span style="color:#001080"> row</span><span style="color:#000000">, </span><span style="color:#267F99">char</span><span style="color:#001080"> column</span><span style="color:#000000">, </span><span style="color:#267F99">String</span><span style="color:#000000">[] </span><span style="color:#001080">numbers</span><span style="color:#000000">) {</span></span>
+<span class="line"><span style="color:#267F99">        Map</span><span style="color:#000000">&lt;</span><span style="color:#267F99">String</span><span style="color:#000000">, </span><span style="color:#267F99">Integer</span><span style="color:#000000">&gt; </span><span style="color:#001080">refs</span><span style="color:#000000"> = </span><span style="color:#AF00DB">new</span><span style="color:#267F99"> HashMap</span><span style="color:#000000">&lt;&gt;();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#AF00DB">        for</span><span style="color:#000000"> (</span><span style="color:#267F99">String</span><span style="color:#001080"> ref</span><span style="color:#AF00DB"> :</span><span style="color:#000000"> numbers) {</span></span>
+<span class="line"><span style="color:#008000">            // 单个格子可以看成起点和终点相同的矩形。</span></span>
+<span class="line"><span style="color:#267F99">            String</span><span style="color:#000000">[] </span><span style="color:#001080">parts</span><span style="color:#000000"> = </span><span style="color:#001080">ref</span><span style="color:#000000">.</span><span style="color:#795E26">split</span><span style="color:#000000">(</span><span style="color:#A31515">":"</span><span style="color:#000000">);</span></span>
+<span class="line"><span style="color:#267F99">            String</span><span style="color:#001080"> start</span><span style="color:#000000"> = parts[</span><span style="color:#098658">0</span><span style="color:#000000">];</span></span>
+<span class="line"><span style="color:#267F99">            String</span><span style="color:#001080"> end</span><span style="color:#000000"> = parts[</span><span style="color:#001080">parts</span><span style="color:#000000">.</span><span style="color:#001080">length</span><span style="color:#000000"> - </span><span style="color:#098658">1</span><span style="color:#000000">];</span></span>
+<span class="line"><span style="color:#267F99">            int</span><span style="color:#001080"> firstRow</span><span style="color:#000000"> = </span><span style="color:#001080">Integer</span><span style="color:#000000">.</span><span style="color:#795E26">parseInt</span><span style="color:#000000">(</span><span style="color:#001080">start</span><span style="color:#000000">.</span><span style="color:#795E26">substring</span><span style="color:#000000">(</span><span style="color:#098658">1</span><span style="color:#000000">));</span></span>
+<span class="line"><span style="color:#267F99">            int</span><span style="color:#001080"> lastRow</span><span style="color:#000000"> = </span><span style="color:#001080">Integer</span><span style="color:#000000">.</span><span style="color:#795E26">parseInt</span><span style="color:#000000">(</span><span style="color:#001080">end</span><span style="color:#000000">.</span><span style="color:#795E26">substring</span><span style="color:#000000">(</span><span style="color:#098658">1</span><span style="color:#000000">));</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#AF00DB">            for</span><span style="color:#000000"> (</span><span style="color:#267F99">int</span><span style="color:#001080"> i</span><span style="color:#000000"> = firstRow; i &lt;= lastRow; i++) {</span></span>
+<span class="line"><span style="color:#AF00DB">                for</span><span style="color:#000000"> (</span><span style="color:#267F99">char</span><span style="color:#001080"> col</span><span style="color:#000000"> = </span><span style="color:#001080">start</span><span style="color:#000000">.</span><span style="color:#795E26">charAt</span><span style="color:#000000">(</span><span style="color:#098658">0</span><span style="color:#000000">); col &lt;= </span><span style="color:#001080">end</span><span style="color:#000000">.</span><span style="color:#795E26">charAt</span><span style="color:#000000">(</span><span style="color:#098658">0</span><span style="color:#000000">); col++) {</span></span>
+<span class="line"><span style="color:#267F99">                    String</span><span style="color:#001080"> cell</span><span style="color:#000000"> = </span><span style="color:#795E26">name</span><span style="color:#000000">(i, col);</span></span>
+<span class="line"><span style="color:#001080">                    refs</span><span style="color:#000000">.</span><span style="color:#795E26">put</span><span style="color:#000000">(cell, </span><span style="color:#001080">refs</span><span style="color:#000000">.</span><span style="color:#795E26">getOrDefault</span><span style="color:#000000">(cell, </span><span style="color:#098658">0</span><span style="color:#000000">) + </span><span style="color:#098658">1</span><span style="color:#000000">);</span></span>
+<span class="line"><span style="color:#000000">                }</span></span>
+<span class="line"><span style="color:#000000">            }</span></span>
+<span class="line"><span style="color:#000000">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#267F99">        String</span><span style="color:#001080"> target</span><span style="color:#000000"> = </span><span style="color:#795E26">name</span><span style="color:#000000">(row, column);</span></span>
+<span class="line"><span style="color:#001080">        values</span><span style="color:#000000">.</span><span style="color:#795E26">remove</span><span style="color:#000000">(target);</span></span>
+<span class="line"><span style="color:#001080">        formula</span><span style="color:#000000">.</span><span style="color:#795E26">put</span><span style="color:#000000">(target, refs);</span></span>
+<span class="line"><span style="color:#AF00DB">        return</span><span style="color:#795E26"> get</span><span style="color:#000000">(row, column);</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">    private</span><span style="color:#267F99"> int</span><span style="color:#795E26"> dfs</span><span style="color:#000000">(</span><span style="color:#267F99">String</span><span style="color:#001080"> cell</span><span style="color:#000000">, </span><span style="color:#267F99">Map</span><span style="color:#000000">&lt;</span><span style="color:#267F99">String</span><span style="color:#000000">, </span><span style="color:#267F99">Integer</span><span style="color:#000000">&gt; </span><span style="color:#001080">memo</span><span style="color:#000000">) {</span></span>
+<span class="line"><span style="color:#AF00DB">        if</span><span style="color:#000000"> (</span><span style="color:#001080">memo</span><span style="color:#000000">.</span><span style="color:#795E26">containsKey</span><span style="color:#000000">(cell)) {</span></span>
+<span class="line"><span style="color:#AF00DB">            return</span><span style="color:#001080"> memo</span><span style="color:#000000">.</span><span style="color:#795E26">get</span><span style="color:#000000">(cell);</span></span>
+<span class="line"><span style="color:#000000">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#267F99">        Map</span><span style="color:#000000">&lt;</span><span style="color:#267F99">String</span><span style="color:#000000">, </span><span style="color:#267F99">Integer</span><span style="color:#000000">&gt; </span><span style="color:#001080">refs</span><span style="color:#000000"> = </span><span style="color:#001080">formula</span><span style="color:#000000">.</span><span style="color:#795E26">get</span><span style="color:#000000">(cell);</span></span>
+<span class="line"><span style="color:#AF00DB">        if</span><span style="color:#000000"> (refs == </span><span style="color:#0000FF">null</span><span style="color:#000000">) {</span></span>
+<span class="line"><span style="color:#AF00DB">            return</span><span style="color:#001080"> values</span><span style="color:#000000">.</span><span style="color:#795E26">getOrDefault</span><span style="color:#000000">(cell, </span><span style="color:#098658">0</span><span style="color:#000000">);</span></span>
+<span class="line"><span style="color:#000000">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#267F99">        int</span><span style="color:#001080"> sum</span><span style="color:#000000"> = </span><span style="color:#098658">0</span><span style="color:#000000">;</span></span>
+<span class="line"><span style="color:#AF00DB">        for</span><span style="color:#000000"> (</span><span style="color:#267F99">String</span><span style="color:#001080"> ref</span><span style="color:#AF00DB"> :</span><span style="color:#001080"> refs</span><span style="color:#000000">.</span><span style="color:#795E26">keySet</span><span style="color:#000000">()) {</span></span>
+<span class="line"><span style="color:#008000">            // 同一个格子只计算一次，引用几次就加几份。</span></span>
+<span class="line"><span style="color:#267F99">            int</span><span style="color:#001080"> count</span><span style="color:#000000"> = </span><span style="color:#001080">refs</span><span style="color:#000000">.</span><span style="color:#795E26">get</span><span style="color:#000000">(ref);</span></span>
+<span class="line"><span style="color:#000000">            sum += count * </span><span style="color:#795E26">dfs</span><span style="color:#000000">(ref, memo);</span></span>
+<span class="line"><span style="color:#000000">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#001080">        memo</span><span style="color:#000000">.</span><span style="color:#795E26">put</span><span style="color:#000000">(cell, sum);</span></span>
+<span class="line"><span style="color:#AF00DB">        return</span><span style="color:#000000"> sum;</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"><span style="color:#000000">}</span></span>
+<span class="line"></span></code></pre></div>
+
+<div class="language-go highlighter-shiki"><pre class="shiki light-plus" style="background-color:#FFFFFF;color:#000000" tabindex="0"><code><span class="line"><span style="color:#AF00DB">import</span><span style="color:#000000"> (</span></span>
+<span class="line"><span style="color:#A31515">    "strconv"</span></span>
+<span class="line"><span style="color:#A31515">    "strings"</span></span>
+<span class="line"><span style="color:#000000">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">type</span><span style="color:#267F99"> Excel</span><span style="color:#0000FF"> struct</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#001080">    values</span><span style="color:#0000FF">  map</span><span style="color:#000000">[</span><span style="color:#267F99">string</span><span style="color:#000000">]</span><span style="color:#267F99">int</span></span>
+<span class="line"><span style="color:#001080">    formula</span><span style="color:#0000FF"> map</span><span style="color:#000000">[</span><span style="color:#267F99">string</span><span style="color:#000000">]</span><span style="color:#0000FF">map</span><span style="color:#000000">[</span><span style="color:#267F99">string</span><span style="color:#000000">]</span><span style="color:#267F99">int</span></span>
+<span class="line"><span style="color:#000000">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">func</span><span style="color:#795E26"> Constructor</span><span style="color:#000000">(</span><span style="color:#001080">height</span><span style="color:#267F99"> int</span><span style="color:#000000">, </span><span style="color:#001080">width</span><span style="color:#267F99"> byte</span><span style="color:#000000">) </span><span style="color:#267F99">Excel</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#AF00DB">    return</span><span style="color:#267F99"> Excel</span><span style="color:#000000">{</span></span>
+<span class="line"><span style="color:#001080">        values</span><span style="color:#000000">:  </span><span style="color:#795E26">make</span><span style="color:#000000">(</span><span style="color:#0000FF">map</span><span style="color:#000000">[</span><span style="color:#267F99">string</span><span style="color:#000000">]</span><span style="color:#267F99">int</span><span style="color:#000000">),</span></span>
+<span class="line"><span style="color:#001080">        formula</span><span style="color:#000000">: </span><span style="color:#795E26">make</span><span style="color:#000000">(</span><span style="color:#0000FF">map</span><span style="color:#000000">[</span><span style="color:#267F99">string</span><span style="color:#000000">]</span><span style="color:#0000FF">map</span><span style="color:#000000">[</span><span style="color:#267F99">string</span><span style="color:#000000">]</span><span style="color:#267F99">int</span><span style="color:#000000">),</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"><span style="color:#000000">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">func</span><span style="color:#795E26"> name</span><span style="color:#000000">(</span><span style="color:#001080">row</span><span style="color:#267F99"> int</span><span style="color:#000000">, </span><span style="color:#001080">column</span><span style="color:#267F99"> byte</span><span style="color:#000000">) </span><span style="color:#267F99">string</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#AF00DB">    return</span><span style="color:#267F99"> string</span><span style="color:#000000">(</span><span style="color:#001080">column</span><span style="color:#000000">) + </span><span style="color:#001080">strconv</span><span style="color:#000000">.</span><span style="color:#795E26">Itoa</span><span style="color:#000000">(</span><span style="color:#001080">row</span><span style="color:#000000">)</span></span>
+<span class="line"><span style="color:#000000">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">func</span><span style="color:#000000"> (</span><span style="color:#001080">e </span><span style="color:#000000">*</span><span style="color:#267F99">Excel</span><span style="color:#000000">) </span><span style="color:#795E26">Set</span><span style="color:#000000">(</span><span style="color:#001080">row</span><span style="color:#267F99"> int</span><span style="color:#000000">, </span><span style="color:#001080">column</span><span style="color:#267F99"> byte</span><span style="color:#000000">, </span><span style="color:#001080">val</span><span style="color:#267F99"> int</span><span style="color:#000000">) {</span></span>
+<span class="line"><span style="color:#001080">    cell</span><span style="color:#000000"> := </span><span style="color:#795E26">name</span><span style="color:#000000">(</span><span style="color:#001080">row</span><span style="color:#000000">, </span><span style="color:#001080">column</span><span style="color:#000000">)</span></span>
+<span class="line"><span style="color:#008000">    // 写入数字后，旧公式不再生效。</span></span>
+<span class="line"><span style="color:#795E26">    delete</span><span style="color:#000000">(</span><span style="color:#001080">e</span><span style="color:#000000">.</span><span style="color:#001080">formula</span><span style="color:#000000">, </span><span style="color:#001080">cell</span><span style="color:#000000">)</span></span>
+<span class="line"><span style="color:#001080">    e</span><span style="color:#000000">.</span><span style="color:#001080">values</span><span style="color:#000000">[</span><span style="color:#001080">cell</span><span style="color:#000000">] = </span><span style="color:#001080">val</span></span>
+<span class="line"><span style="color:#000000">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">func</span><span style="color:#000000"> (</span><span style="color:#001080">e </span><span style="color:#000000">*</span><span style="color:#267F99">Excel</span><span style="color:#000000">) </span><span style="color:#795E26">Get</span><span style="color:#000000">(</span><span style="color:#001080">row</span><span style="color:#267F99"> int</span><span style="color:#000000">, </span><span style="color:#001080">column</span><span style="color:#267F99"> byte</span><span style="color:#000000">) </span><span style="color:#267F99">int</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#008000">    // 每次查询重新计算，避免引用格改动后还读到旧结果。</span></span>
+<span class="line"><span style="color:#AF00DB">    return</span><span style="color:#001080"> e</span><span style="color:#000000">.</span><span style="color:#795E26">dfs</span><span style="color:#000000">(</span><span style="color:#795E26">name</span><span style="color:#000000">(</span><span style="color:#001080">row</span><span style="color:#000000">, </span><span style="color:#001080">column</span><span style="color:#000000">), </span><span style="color:#795E26">make</span><span style="color:#000000">(</span><span style="color:#0000FF">map</span><span style="color:#000000">[</span><span style="color:#267F99">string</span><span style="color:#000000">]</span><span style="color:#267F99">int</span><span style="color:#000000">))</span></span>
+<span class="line"><span style="color:#000000">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">func</span><span style="color:#000000"> (</span><span style="color:#001080">e </span><span style="color:#000000">*</span><span style="color:#267F99">Excel</span><span style="color:#000000">) </span><span style="color:#795E26">Sum</span><span style="color:#000000">(</span><span style="color:#001080">row</span><span style="color:#267F99"> int</span><span style="color:#000000">, </span><span style="color:#001080">column</span><span style="color:#267F99"> byte</span><span style="color:#000000">, </span><span style="color:#001080">numbers</span><span style="color:#000000"> []</span><span style="color:#267F99">string</span><span style="color:#000000">) </span><span style="color:#267F99">int</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#001080">    refs</span><span style="color:#000000"> := </span><span style="color:#795E26">make</span><span style="color:#000000">(</span><span style="color:#0000FF">map</span><span style="color:#000000">[</span><span style="color:#267F99">string</span><span style="color:#000000">]</span><span style="color:#267F99">int</span><span style="color:#000000">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#AF00DB">    for</span><span style="color:#001080"> _</span><span style="color:#000000">, </span><span style="color:#001080">ref</span><span style="color:#000000"> := </span><span style="color:#AF00DB">range</span><span style="color:#001080"> numbers</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#008000">        // 单个格子可以看成起点和终点相同的矩形。</span></span>
+<span class="line"><span style="color:#001080">        parts</span><span style="color:#000000"> := </span><span style="color:#001080">strings</span><span style="color:#000000">.</span><span style="color:#795E26">Split</span><span style="color:#000000">(</span><span style="color:#001080">ref</span><span style="color:#000000">, </span><span style="color:#A31515">":"</span><span style="color:#000000">)</span></span>
+<span class="line"><span style="color:#001080">        start</span><span style="color:#000000">, </span><span style="color:#001080">end</span><span style="color:#000000"> := </span><span style="color:#001080">parts</span><span style="color:#000000">[</span><span style="color:#098658">0</span><span style="color:#000000">], </span><span style="color:#001080">parts</span><span style="color:#000000">[</span><span style="color:#795E26">len</span><span style="color:#000000">(</span><span style="color:#001080">parts</span><span style="color:#000000">)-</span><span style="color:#098658">1</span><span style="color:#000000">]</span></span>
+<span class="line"><span style="color:#001080">        firstRow</span><span style="color:#000000">, </span><span style="color:#001080">_</span><span style="color:#000000"> := </span><span style="color:#001080">strconv</span><span style="color:#000000">.</span><span style="color:#795E26">Atoi</span><span style="color:#000000">(</span><span style="color:#001080">start</span><span style="color:#000000">[</span><span style="color:#098658">1</span><span style="color:#000000">:])</span></span>
+<span class="line"><span style="color:#001080">        lastRow</span><span style="color:#000000">, </span><span style="color:#001080">_</span><span style="color:#000000"> := </span><span style="color:#001080">strconv</span><span style="color:#000000">.</span><span style="color:#795E26">Atoi</span><span style="color:#000000">(</span><span style="color:#001080">end</span><span style="color:#000000">[</span><span style="color:#098658">1</span><span style="color:#000000">:])</span></span>
+<span class="line"><span style="color:#AF00DB">        for</span><span style="color:#001080"> i</span><span style="color:#000000"> := </span><span style="color:#001080">firstRow</span><span style="color:#000000">; </span><span style="color:#001080">i</span><span style="color:#000000"> &lt;= </span><span style="color:#001080">lastRow</span><span style="color:#000000">; </span><span style="color:#001080">i</span><span style="color:#000000">++ {</span></span>
+<span class="line"><span style="color:#AF00DB">            for</span><span style="color:#001080"> col</span><span style="color:#000000"> := </span><span style="color:#001080">start</span><span style="color:#000000">[</span><span style="color:#098658">0</span><span style="color:#000000">]; </span><span style="color:#001080">col</span><span style="color:#000000"> &lt;= </span><span style="color:#001080">end</span><span style="color:#000000">[</span><span style="color:#098658">0</span><span style="color:#000000">]; </span><span style="color:#001080">col</span><span style="color:#000000">++ {</span></span>
+<span class="line"><span style="color:#001080">                refs</span><span style="color:#000000">[</span><span style="color:#795E26">name</span><span style="color:#000000">(</span><span style="color:#001080">i</span><span style="color:#000000">, </span><span style="color:#001080">col</span><span style="color:#000000">)]++</span></span>
+<span class="line"><span style="color:#000000">            }</span></span>
+<span class="line"><span style="color:#000000">        }</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#001080">    target</span><span style="color:#000000"> := </span><span style="color:#795E26">name</span><span style="color:#000000">(</span><span style="color:#001080">row</span><span style="color:#000000">, </span><span style="color:#001080">column</span><span style="color:#000000">)</span></span>
+<span class="line"><span style="color:#795E26">    delete</span><span style="color:#000000">(</span><span style="color:#001080">e</span><span style="color:#000000">.</span><span style="color:#001080">values</span><span style="color:#000000">, </span><span style="color:#001080">target</span><span style="color:#000000">)</span></span>
+<span class="line"><span style="color:#001080">    e</span><span style="color:#000000">.</span><span style="color:#001080">formula</span><span style="color:#000000">[</span><span style="color:#001080">target</span><span style="color:#000000">] = </span><span style="color:#001080">refs</span></span>
+<span class="line"><span style="color:#AF00DB">    return</span><span style="color:#001080"> e</span><span style="color:#000000">.</span><span style="color:#795E26">Get</span><span style="color:#000000">(</span><span style="color:#001080">row</span><span style="color:#000000">, </span><span style="color:#001080">column</span><span style="color:#000000">)</span></span>
+<span class="line"><span style="color:#000000">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">func</span><span style="color:#000000"> (</span><span style="color:#001080">e </span><span style="color:#000000">*</span><span style="color:#267F99">Excel</span><span style="color:#000000">) </span><span style="color:#795E26">dfs</span><span style="color:#000000">(</span><span style="color:#001080">cell</span><span style="color:#267F99"> string</span><span style="color:#000000">, </span><span style="color:#001080">memo</span><span style="color:#0000FF"> map</span><span style="color:#000000">[</span><span style="color:#267F99">string</span><span style="color:#000000">]</span><span style="color:#267F99">int</span><span style="color:#000000">) </span><span style="color:#267F99">int</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#AF00DB">    if</span><span style="color:#001080"> value</span><span style="color:#000000">, </span><span style="color:#001080">ok</span><span style="color:#000000"> := </span><span style="color:#001080">memo</span><span style="color:#000000">[</span><span style="color:#001080">cell</span><span style="color:#000000">]; </span><span style="color:#001080">ok</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#AF00DB">        return</span><span style="color:#001080"> value</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#001080">    refs</span><span style="color:#000000"> := </span><span style="color:#001080">e</span><span style="color:#000000">.</span><span style="color:#001080">formula</span><span style="color:#000000">[</span><span style="color:#001080">cell</span><span style="color:#000000">]</span></span>
+<span class="line"><span style="color:#AF00DB">    if</span><span style="color:#001080"> refs</span><span style="color:#000000"> == </span><span style="color:#0000FF">nil</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#AF00DB">        return</span><span style="color:#001080"> e</span><span style="color:#000000">.</span><span style="color:#001080">values</span><span style="color:#000000">[</span><span style="color:#001080">cell</span><span style="color:#000000">]</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#001080">    sum</span><span style="color:#000000"> := </span><span style="color:#098658">0</span></span>
+<span class="line"><span style="color:#AF00DB">    for</span><span style="color:#001080"> ref</span><span style="color:#000000">, </span><span style="color:#001080">count</span><span style="color:#000000"> := </span><span style="color:#AF00DB">range</span><span style="color:#001080"> refs</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#008000">        // 同一个格子只计算一次，引用几次就加几份。</span></span>
+<span class="line"><span style="color:#001080">        sum</span><span style="color:#000000"> += </span><span style="color:#001080">count</span><span style="color:#000000"> * </span><span style="color:#001080">e</span><span style="color:#000000">.</span><span style="color:#795E26">dfs</span><span style="color:#000000">(</span><span style="color:#001080">ref</span><span style="color:#000000">, </span><span style="color:#001080">memo</span><span style="color:#000000">)</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#001080">    memo</span><span style="color:#000000">[</span><span style="color:#001080">cell</span><span style="color:#000000">] = </span><span style="color:#001080">sum</span></span>
+<span class="line"><span style="color:#AF00DB">    return</span><span style="color:#001080"> sum</span></span>
+<span class="line"><span style="color:#000000">}</span></span>
+<span class="line"></span></code></pre></div>
+
+<p>同一个公式格在一次读取中只需求值一次，但它被引用几次，算出的值就要加几次。</p>
+
+<ul>
+  <li>
+<code>A1</code> 和 <code>A1:B2</code> 同时出现时，若用集合去重就少加一次 <code>A1</code>。解析 <code>A12</code> 时要读完整的 12。</li>
+  <li>
+<code>set</code> 要删旧公式，<code>sum</code> 要换成全新的清单，否则以前的引用还会影响新结果。</li>
+  <li>缓存只在一次查询内共享，命中要看格子名是否存在，结果恰好为 0 的公式也能复用。</li>
+</ul>
+
+<h3 id="复杂度分析">
+<a class="anchor" href="#%E5%A4%8D%E6%9D%82%E5%BA%A6%E5%88%86%E6%9E%90" aria-hidden="true"><span class="octicon octicon-link"></span></a>复杂度分析</h3>
+
+<ul>
+  <li>
+<strong>时间复杂度</strong>　题目中格子名的长度有固定上限。初始化和写入单个数字平均为 $O(1)$。设一次查询涉及 $V_r$ 个格子及 $E_r$ 条不同引用。每个公式只展开一次，<code>get</code> 平均需 $O(V_r+E_r)$。<code>sum</code> 还要展开共 $R$ 次单格引用，重复也计入，平均需 $O(R+V_r+E_r)$。</li>
+  <li>
+<strong>空间复杂度</strong>　数值和公式共占 $O(V+E)$，$V$ 是写过的格子数，$E$ 是全表存下的不同引用条数。一次读取另用 $O(V_r)$ 的缓存和 $O(h)$ 的递归栈，$h$ 是本次最长的引用链长度。</li>
+</ul>
+
+<p><strong>面试追问</strong>　如果表格还要禁止循环引用，应该什么时候检查？</p>
+
+<p>新公式写入前，从它引用的每个格子沿现有公式往下找。若能走回目标格，写入就会成环，直接拒绝并保留旧内容。例如 <code>B1</code> 已引用 <code>A1</code>，就不能再让 <code>A1</code> 引用 <code>B1</code>。</p>
+
+<h2 id="相似题目">
+<a class="anchor" href="#%E7%9B%B8%E4%BC%BC%E9%A2%98%E7%9B%AE" aria-hidden="true"><span class="octicon octicon-link"></span></a>相似题目</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>题目链接</th>
+      <th>难度</th>
+      <th>考察内容</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+<a href="/blog/2026/37121386">631. 设计 Excel 求和公式</a> <strong>（本题）</strong>
+</td>
+      <td>困难</td>
+      <td>依赖表 + 递归求值。公式里按格子名保存引用次数，读取时递归求最新值。一次查询内复用计算结果，每次贡献仍乘上引用次数。</td>
+    </tr>
+    <tr>
+      <td><a href="/blog/2023/36228668">207. 课程表</a></td>
+      <td>中等</td>
+      <td>入度表 + 队列拓扑排序。把不用等待的课放进队列。每学完一门就更新后续课程的要求，最后检查已修数量。</td>
+    </tr>
+    <tr>
+      <td><a href="/blog/2026/24789539">210. 课程表 II</a></td>
+      <td>中等</td>
+      <td>队列拓扑排序。每学完一门课，就给后续课程减去一项先修要求。要求清零时入队，按出队顺序记录并检查是否排完。</td>
+    </tr>
+    <tr>
+      <td><a href="/blog/2026/79254259">269. 火星词典</a></td>
+      <td>困难</td>
+      <td>相邻单词比较 + 拓扑排序。相邻词只看第一个不同字母，先排除长词在短前缀前的情况，再用拓扑排序写出全部字母。</td>
+    </tr>
+  </tbody>
+</table>
+
+    <footer class="post-nav-footer">
+  <nav class="post-navigation" aria-label="相邻文章">
+    
+      <a
+        class="post-navigation-link post-navigation-prev"
+        href="/blog/2026/34094117"
+        rel="prev"
+      >
+        <span class="post-navigation-label">
+          <i
+            class="theme-icon theme_arrow-left"
+            aria-hidden="true"
+          ></i>上一页
+        </span>
+        <span class="post-navigation-title">LeetCode 244. 最短单词距离 II</span>
+      </a>
+    
+    
+      <a
+        class="post-navigation-link post-navigation-next"
+        href="/blog/2026/96547520"
+        rel="next"
+      >
+        <span class="post-navigation-label">
+          下一页<i
+            class="theme-icon theme_arrow-right"
+            aria-hidden="true"
+          ></i>
+        </span>
+        <span class="post-navigation-title">LeetCode 850. 矩形面积 II</span>
+      </a>
+    
+  </nav>
+</footer>
+
+    <section class="post-copyright" aria-labelledby="post-copyright-title">
+  <div class="post-copyright-title" id="post-copyright-title">转载与许可</div>
+  <div class="post-copyright-details">
+    <div class="post-copyright-author">
+      <strong class="post-copyright-meta">作者</strong>
+      <span class="post-copyright-content">
+        <a href="/blog/" rel="author">HGNULB</a>
+      </span>
+    </div>
+    <div class="post-copyright-type">
+      <strong class="post-copyright-meta">链接</strong>
+      <span class="post-copyright-content">
+        <a href="https://hgnulb.github.io/blog/2026/37121386">
+          https://hgnulb.github.io/blog/2026/37121386
+        </a>
+      </span>
+    </div>
+    <div class="post-copyright-notice">
+      <strong class="post-copyright-meta">许可</strong>
+      <span class="post-copyright-content">
+        本博客所有文章除特别声明外，均采用
+        <a
+          href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans"
+          rel="license noopener noreferrer"
+          target="_blank"
+        >CC BY-NC-SA 4.0</a>
+        许可协议，转载请注明出处！
+      </span>
+    </div>
+  </div>
+</section>
+
+  </div>
+</article>
+
+    </div>
+    
+
+
+  <aside class="sidebar sidebar-toc-panel" aria-label="文章目录侧栏">
+    <div class="sidebar-content">
+      <button
+        class="sidebar-collapse-toggle"
+        type="button"
+        aria-label="收起文章目录"
+        title="收起文章目录"
+        aria-controls="sidebar-toc-content"
+        aria-expanded="true"
+        data-sidebar-toc-toggle
+      >
+        <i class="theme-icon theme_caret-down theme-icon-16" aria-hidden="true"></i>
+      </button>
+      
+  
+  
+  
+    <div class="sidebar-toc" id="sidebar-toc-content">
+      <div class="sidebar-toc-title">
+        <i class="theme-icon theme_book-open theme-icon-16 theme-icon-body" aria-hidden="true"></i>
+        <span>文章目录</span>
+      </div>
+      <nav id="sidebar-table-of-contents" aria-label="文章目录"><ol id="markdown-toc" class="markdown-toc">
+<li class="markdown-toc-entry markdown-toc-h2"><a href="#题目描述">题目描述</a></li>
+<li class="markdown-toc-entry markdown-toc-h2"><a href="#解法依赖表--递归求值">解法：依赖表 + 递归求值</a>
+<ol class="sub-markdown-toc">
+<li class="markdown-toc-entry markdown-toc-h3"><a href="#核心思想">核心思想</a></li>
+<li class="markdown-toc-entry markdown-toc-h3"><a href="#代码实现">代码实现</a></li>
+<li class="markdown-toc-entry markdown-toc-h3"><a href="#复杂度分析">复杂度分析</a></li>
+</ol>
+</li>
+<li class="markdown-toc-entry markdown-toc-h2"><a href="#相似题目">相似题目</a></li>
+</ol></nav>
+    </div>
+  
+
+    </div>
+  </aside>
+
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p class="copyright">
+      Copyright ©2017-2026
+      <a href="/blog/">走在修行的大街上</a>
+      All rights reserved
+    </p>
+    <p id="sitetime" class="site-time" data-created="2017-12-26"></p>
+    
+      <div class="footer-stats" data-busuanzi>
+        
+        <p id="busuanzi_container_page_pv">
+          本文阅读量<span id="busuanzi_value_page_pv"></span>次
+        </p>
+        
+        
+        <p id="busuanzi_container_site_pv">
+          本站访问量<span id="busuanzi_value_site_pv"></span>次
+        </p>
+        
+        
+        <p id="busuanzi_container_site_uv">
+          本站访客数<span id="busuanzi_value_site_uv"></span>人
+        </p>
+      </div>
+    
+  </div>
+  <button
+    class="back-to-top"
+    type="button"
+    aria-label="回到顶部"
+    title="返回顶部"
+  >
+    <i class="emoji xhs_emoji_xhs_29" aria-hidden="true"></i>
+  </button>
+</footer>
+
+</div>
+
+
+<script type="module" src="/blog/assets/js/blog.bundle.min.js?v=e6960c1e613b"></script>
+
+
+  </body>
+</html>

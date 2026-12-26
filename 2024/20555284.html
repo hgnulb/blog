@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    
+    
+    <title>LeetCode 487. 最大连续1的个数 II | 走在修行的大街上</title>
+    <meta charset="utf-8" />
+<meta content="width=device-width, initial-scale=1" name="viewport" />
+<meta content="#fdfdf7" name="theme-color" />
+<meta
+  content="HGNULB,动态规划,数组,滑动窗口"
+  name="keywords"
+/>
+
+<!-- Begin Jekyll SEO tag v2.9.0 -->
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="LeetCode 487. 最大连续1的个数 II" />
+<meta name="author" content="HGNULB" />
+<meta property="og:locale" content="zh_CN" />
+<meta name="description" content="题目描述" />
+<meta name="twitter:description" property="og:description" content="题目描述" />
+<link rel="canonical" href="https://hgnulb.github.io/blog/2024/20555284" />
+<meta property="og:url" content="https://hgnulb.github.io/blog/2024/20555284" />
+<meta property="og:site_name" content="走在修行的大街上" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2024-10-09T06:19:13+08:00" />
+<meta property="article:modified_time" content="2024-10-09T06:19:13+08:00" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="LeetCode 487. 最大连续1的个数 II" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"HGNULB"},"dateModified":"2024-10-09T06:19:13+08:00","datePublished":"2024-10-09T06:19:13+08:00","description":"题目描述","headline":"LeetCode 487. 最大连续1的个数 II","mainEntityOfPage":{"@type":"WebPage","@id":"https://hgnulb.github.io/blog/2024/20555284"},"url":"https://hgnulb.github.io/blog/2024/20555284"}</script>
+<!-- End Jekyll SEO tag -->
+
+<link href="/blog/assets/images/theme/profile.jpg?v=04ad95c24d11" rel="icon" type="image/jpeg" />
+
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link
+  rel="preload"
+  href="https://cdn.jsdelivr.net/gh/hgnulb/blog@gh-pages/assets/libs/fonts/anthropic/AnthropicSerifVariable-Text.woff2"
+  as="font"
+  type="font/woff2"
+  crossorigin
+/>
+<link href="/blog/assets/libs/modern-normalize.css" rel="stylesheet" />
+<link href="/blog/assets/css/blog.css?v=f763f7bd126c" rel="stylesheet" type="text/css" />
+<meta
+  name="site-config"
+  content="[{&quot;name&quot;:&quot;LeetCode&quot;,&quot;group&quot;:&quot;problem&quot;},{&quot;name&quot;:&quot;CodeTop&quot;,&quot;group&quot;:&quot;problem&quot;},{&quot;name&quot;:&quot;历史考题&quot;,&quot;group&quot;:&quot;problem&quot;},{&quot;name&quot;:&quot;补充题&quot;,&quot;group&quot;:&quot;problem&quot;},{&quot;name&quot;:&quot;会员题&quot;,&quot;group&quot;:&quot;problem&quot;},{&quot;name&quot;:&quot;简单&quot;,&quot;group&quot;:&quot;difficulty&quot;,&quot;priority&quot;:1,&quot;code&quot;:&quot;easy&quot;,&quot;icon&quot;:&quot;xhs_emoji_xhs_54&quot;},{&quot;name&quot;:&quot;中等&quot;,&quot;group&quot;:&quot;difficulty&quot;,&quot;priority&quot;:2,&quot;code&quot;:&quot;medium&quot;,&quot;icon&quot;:&quot;xhs_emoji_xhs_25&quot;},{&quot;name&quot;:&quot;困难&quot;,&quot;group&quot;:&quot;difficulty&quot;,&quot;priority&quot;:3,&quot;code&quot;:&quot;hard&quot;,&quot;icon&quot;:&quot;xhs_emoji_xhs_55&quot;},{&quot;name&quot;:&quot;已解决&quot;,&quot;group&quot;:&quot;completion&quot;},{&quot;name&quot;:&quot;未解决&quot;,&quot;group&quot;:&quot;completion&quot;},{&quot;name&quot;:&quot;已掌握&quot;,&quot;group&quot;:&quot;status&quot;,&quot;priority&quot;:3,&quot;stars&quot;:1},{&quot;name&quot;:&quot;需复习&quot;,&quot;group&quot;:&quot;status&quot;,&quot;priority&quot;:2,&quot;stars&quot;:2},{&quot;name&quot;:&quot;需加强&quot;,&quot;group&quot;:&quot;status&quot;,&quot;priority&quot;:1,&quot;stars&quot;:3},{&quot;name&quot;:&quot;待学习&quot;,&quot;group&quot;:&quot;status&quot;,&quot;priority&quot;:0,&quot;stars&quot;:0},{&quot;name&quot;:&quot;L9&quot;,&quot;group&quot;:&quot;frequency&quot;,&quot;minimum&quot;:500,&quot;display_name&quot;:&quot;500+&quot;},{&quot;name&quot;:&quot;L8&quot;,&quot;group&quot;:&quot;frequency&quot;,&quot;minimum&quot;:200,&quot;display_name&quot;:&quot;200–499&quot;},{&quot;name&quot;:&quot;L7&quot;,&quot;group&quot;:&quot;frequency&quot;,&quot;minimum&quot;:100,&quot;display_name&quot;:&quot;100–199&quot;},{&quot;name&quot;:&quot;L6&quot;,&quot;group&quot;:&quot;frequency&quot;,&quot;minimum&quot;:50,&quot;display_name&quot;:&quot;50–99&quot;},{&quot;name&quot;:&quot;L5&quot;,&quot;group&quot;:&quot;frequency&quot;,&quot;minimum&quot;:20,&quot;display_name&quot;:&quot;20–49&quot;},{&quot;name&quot;:&quot;L4&quot;,&quot;group&quot;:&quot;frequency&quot;,&quot;minimum&quot;:10,&quot;display_name&quot;:&quot;10–19&quot;},{&quot;name&quot;:&quot;L3&quot;,&quot;group&quot;:&quot;frequency&quot;,&quot;minimum&quot;:5,&quot;display_name&quot;:&quot;5–9&quot;},{&quot;name&quot;:&quot;L2&quot;,&quot;group&quot;:&quot;frequency&quot;,&quot;minimum&quot;:2,&quot;display_name&quot;:&quot;2–4&quot;},{&quot;name&quot;:&quot;L1&quot;,&quot;group&quot;:&quot;frequency&quot;,&quot;minimum&quot;:1,&quot;display_name&quot;:&quot;1&quot;},{&quot;name&quot;:&quot;LeetCode 75&quot;,&quot;group&quot;:&quot;study_plan&quot;},{&quot;name&quot;:&quot;LeetCode 热题 100&quot;,&quot;group&quot;:&quot;study_plan&quot;},{&quot;name&quot;:&quot;面试经典 150 题&quot;,&quot;group&quot;:&quot;study_plan&quot;},{&quot;name&quot;:&quot;119 经典题变种挑战&quot;,&quot;group&quot;:&quot;study_plan&quot;},{&quot;name&quot;:&quot;剑指 Offer&quot;,&quot;group&quot;:&quot;study_plan&quot;},{&quot;name&quot;:&quot;剑指 Offer（专项突击版）&quot;,&quot;group&quot;:&quot;study_plan&quot;},{&quot;name&quot;:&quot;剑指 Offer（第 2 版）&quot;,&quot;group&quot;:&quot;study_plan&quot;},{&quot;name&quot;:&quot;程序员面试金典（第 6 版）&quot;,&quot;group&quot;:&quot;study_plan&quot;},{&quot;name&quot;:&quot;数据结构与算法&quot;,&quot;group&quot;:&quot;notes&quot;},{&quot;name&quot;:&quot;基础数据结构&quot;,&quot;group&quot;:&quot;notes&quot;},{&quot;name&quot;:&quot;核心高频算法&quot;,&quot;group&quot;:&quot;notes&quot;},{&quot;name&quot;:&quot;高频综合题型&quot;,&quot;group&quot;:&quot;notes&quot;},{&quot;name&quot;:&quot;常见进阶算法&quot;,&quot;group&quot;:&quot;notes&quot;},{&quot;name&quot;:&quot;工具&quot;,&quot;group&quot;:&quot;notes&quot;},{&quot;name&quot;:&quot;Java 专题&quot;,&quot;group&quot;:&quot;notes&quot;},{&quot;name&quot;:&quot;设计模式&quot;,&quot;group&quot;:&quot;notes&quot;},{&quot;name&quot;:&quot;腾讯&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;字节跳动&quot;,&quot;group&quot;:&quot;company&quot;,&quot;display_name&quot;:&quot;字节&quot;},{&quot;name&quot;:&quot;阿里巴巴&quot;,&quot;group&quot;:&quot;company&quot;,&quot;display_name&quot;:&quot;阿里&quot;},{&quot;name&quot;:&quot;华为&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;微软&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;亚马逊&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;美团&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;拼多多&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;京东&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;小米&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;百度&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;网易&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;小红书&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;快手&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;滴滴&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;携程&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;哔哩哔哩&quot;,&quot;group&quot;:&quot;company&quot;,&quot;display_name&quot;:&quot;B站&quot;},{&quot;name&quot;:&quot;虾皮&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;金山&quot;,&quot;group&quot;:&quot;company&quot;,&quot;default_sort&quot;:&quot;date&quot;},{&quot;name&quot;:&quot;商汤&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;旷视&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;新浪&quot;,&quot;group&quot;:&quot;company&quot;,&quot;default_sort&quot;:&quot;date&quot;},{&quot;name&quot;:&quot;陌陌&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;猿辅导&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;作业帮&quot;,&quot;group&quot;:&quot;company&quot;},{&quot;name&quot;:&quot;图森&quot;,&quot;group&quot;:&quot;company&quot;}]"
+  data-asset-prefix="https://cdn.jsdelivr.net/gh/hgnulb/blog@gh-pages"
+  data-search-url="/blog/posts.json"
+  data-search-not-found="抱歉，没有找到相关内容"
+/>
+
+  </head>
+  
+  
+  <body class="has-sidebar-toc">
+    <a class="skip-link" href="#main-content">跳到正文</a>
+<div
+  class="search-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-label="搜索文章"
+  aria-hidden="true"
+  inert
+>
+  <div class="search-modal-content" role="document">
+    <div class="search-control">
+      <label class="sr-only" for="search-input">搜索标题、标签、分类…</label>
+      <i
+        class="theme-icon theme_magnifying-glass search-leading-icon theme-icon-16 theme-icon-muted"
+        aria-hidden="true"
+      ></i>
+      <input
+        id="search-input"
+        aria-controls="results-container"
+        aria-describedby="search-status"
+        autocomplete="off"
+        autocapitalize="none"
+        data-1p-ignore="true"
+        data-bwignore="true"
+        data-form-type="other"
+        data-lpignore="true"
+        enterkeyhint="search"
+        inputmode="search"
+        name="site-search"
+        placeholder="搜索标题、标签、分类…"
+        role="searchbox"
+        spellcheck="false"
+        tabindex="-1"
+        type="search"
+      />
+      <button class="btn-close" type="button" aria-label="关闭搜索">
+        <i class="theme-icon theme_x" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="search-results">
+      <p class="search-status sr-only" id="search-status" aria-live="polite" aria-atomic="true"></p>
+      <ul id="results-container" aria-label="搜索结果"></ul>
+    </div>
+  </div>
+</div>
+
+<div id="page">
+  
+
+
+
+
+<header class="site-header">
+  <nav class="nav-global">
+    <div class="logo">
+      <button
+        class="btn-menu"
+        type="button"
+        aria-label="打开菜单"
+        aria-expanded="false"
+        aria-controls="mobile-menu-panel"
+      >
+        <i class="theme-icon theme_list" aria-hidden="true"></i>
+      </button>
+      <a
+        class="logo-link"
+        href="/blog/"
+        title="笔记共 41 篇"
+        aria-label="走在修行的大街上 博客首页"
+      >
+        <img
+          class="site-avatar"
+          src="/blog/assets/images/theme/profile.jpg"
+          alt=""
+          width="36"
+          height="36"
+        />
+        <span
+          class="site-greeting"
+          data-site-greeting
+          data-blog-name="走在修行的大街上"
+        >
+          <noscript>走在修行的大街上</noscript>
+        </span>
+        <script>
+  ;(function initSiteGreeting() {
+    const greeting = document.querySelector('[data-site-greeting]')
+    if (!greeting) return
+
+    const periods = [
+      [5, '夜深了'],
+      [9, '早上好', '早安'],
+      [11, '上午好'],
+      [14, '中午好'],
+      [18, '下午好'],
+      [23, '晚上好'],
+      [24, '夜深了'],
+    ]
+    const weekdays = { 0: '周末愉快', 4: '周四愉快', 5: '周五快乐', 6: '周末愉快' }
+    const key = 'blog:greeting'
+    let timer
+
+    function choose(options, until) {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(key))
+        if (saved?.until === until && options.includes(saved.text)) return saved.text
+
+        const text = options[Math.floor(Math.random() * options.length)]
+        sessionStorage.setItem(key, JSON.stringify({ until, text }))
+        return text
+      } catch {
+        return options[0]
+      }
+    }
+
+    function update() {
+      const now = new Date()
+      const hour = now.getHours()
+      const [endHour, ...options] = periods.find(([end]) => hour < end)
+      const day = now.getDay()
+      const special = day === 5 && hour >= 18 ? '周末愉快' : weekdays[day]
+      if (special && hour >= 5 && hour < 23) options.push(special)
+      options.push('欢迎回来')
+
+      const until = new Date(now).setHours(endHour, 0, 0, 0)
+      greeting.textContent = `${choose(options, until)}，${greeting.dataset.blogName}`
+      clearTimeout(timer)
+      timer = setTimeout(update, until - now.getTime())
+    }
+
+    update()
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) update()
+    })
+  })()
+</script>
+
+      </a>
+      <button
+        class="btn-search"
+        type="button"
+        aria-label="搜索"
+      >
+        <i class="theme-icon theme_magnifying-glass" aria-hidden="true"></i>
+      </button>
+    </div>
+    <ul>
+      
+        
+        
+        
+        
+        <li>
+          <a
+            class="nav-link"
+            href="/blog/"
+            title="笔记共 41 篇"
+          >
+            <i class="theme-icon theme_books-outline" aria-hidden="true"></i>
+            <span>笔记</span>
+          </a>
+        </li>
+      
+        
+        
+        
+        
+        <li>
+          <a
+            class="nav-link is-active"
+            href="/blog/problems/" aria-current="page"
+            title="题库共 1542 篇题解"
+          >
+            <i class="theme-icon theme_code" aria-hidden="true"></i>
+            <span>题库</span>
+          </a>
+        </li>
+      
+        
+        
+        
+        
+        <li>
+          <a
+            class="nav-link"
+            href="/blog/categories/"
+            title="分类数 65"
+          >
+            <i class="theme-icon theme_folder-simple" aria-hidden="true"></i>
+            <span>分类</span>
+          </a>
+        </li>
+      
+        
+        
+        
+        
+        <li>
+          <a
+            class="nav-link"
+            href="/blog/tags/"
+            title="标签数 90"
+          >
+            <i class="theme-icon theme_bookmark-simple" aria-hidden="true"></i>
+            <span>标签</span>
+          </a>
+        </li>
+      
+        
+        
+        
+        
+        <li>
+          <a
+            class="nav-link"
+            href="/blog/archives/"
+            title="归档月数 81"
+          >
+            <i class="theme-icon theme_archive" aria-hidden="true"></i>
+            <span>归档</span>
+          </a>
+        </li>
+      
+      <li class="nav-search-item">
+        <button
+          class="btn-search nav-search nav-link nav-search-trigger"
+          type="button"
+          aria-label="搜索文章"
+          title="搜索文章（⌘K）"
+        >
+          <i class="theme-icon theme_magnifying-glass theme-icon-16" aria-hidden="true"></i>
+          <span class="nav-search-label">搜索...</span>
+          <kbd class="nav-search-shortcut" aria-label="Command + K">
+            <i class="theme-icon theme_command theme-icon-14" aria-hidden="true"></i>
+            <i class="theme-icon theme_letter-k theme-icon-14" aria-hidden="true"></i>
+          </kbd>
+        </button>
+      </li>
+      <li>
+        <a
+          class="nav-link nav-icon-link"
+          href="https://github.com/hgnulb"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="GitHub（新窗口打开）"
+          title="GitHub"
+        >
+          <i class="theme-icon theme_github theme-icon-28" aria-hidden="true"></i>
+        </a>
+      </li>
+    </ul>
+    <button
+      class="mobile-menu-backdrop"
+      type="button"
+      aria-label="关闭菜单"
+      tabindex="-1"
+      data-mobile-menu-backdrop
+    ></button>
+    <div
+      class="mobile-menu-panel"
+      id="mobile-menu-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="mobile-menu-title"
+      aria-hidden="true"
+      tabindex="-1"
+      inert
+    >
+      <section class="mobile-menu-profile" aria-labelledby="mobile-menu-title">
+        <a
+          class="mobile-menu-profile-home"
+          href="/blog/"
+          aria-label="返回博客首页"
+        >
+          <img
+            class="mobile-menu-profile-avatar"
+            src="/blog/assets/images/theme/profile.jpg"
+            alt=""
+            width="56"
+            height="56"
+          />
+        </a>
+        <div class="mobile-menu-identity">
+          <p class="mobile-menu-title" id="mobile-menu-title">走在修行的大街上</p>
+          <p class="mobile-menu-handle">@hgnulb</p>
+          <p class="mobile-menu-signature">选择比努力更重要，观念比选择更重要。</p>
+        </div>
+        <dl class="mobile-menu-stats" aria-label="博客统计">
+          <div>
+            <dt>笔记</dt>
+            <dd>
+              <a
+                href="/blog/"
+                aria-label="查看 41 篇笔记"
+              >41</a>
+            </dd>
+          </div>
+          <div>
+            <dt>题库</dt>
+            <dd>
+              <a
+                href="/blog/problems/"
+                aria-label="查看题库 1542 篇题解"
+              >1542</a>
+            </dd>
+          </div>
+          <div>
+            <dt>分类</dt>
+            <dd>
+              <a
+                href="/blog/categories/"
+                aria-label="查看 65 个分类"
+              >65</a>
+            </dd>
+          </div>
+          <div>
+            <dt>标签</dt>
+            <dd>
+              <a
+                href="/blog/tags/"
+                aria-label="查看 90 个标签"
+              >90</a>
+            </dd>
+          </div>
+          <div>
+            <dt>归档</dt>
+            <dd>
+              <a
+                href="/blog/archives/"
+                aria-label="查看 81 个月的归档"
+              >81</a>
+            </dd>
+          </div>
+        </dl>
+      </section>
+      <nav class="mobile-menu-links" aria-label="移动端导航">
+        <ul>
+          
+            
+            
+            <li>
+              <a
+                class="nav-link"
+                href="/blog/"
+              >
+                
+                  <i class="theme-icon theme_books-outline" aria-hidden="true"></i>
+                
+                <span class="mobile-menu-link-label">笔记</span>
+              </a>
+            </li>
+          
+            
+            
+            <li>
+              <a
+                class="nav-link is-active"
+                href="/blog/problems/" aria-current="page"
+              >
+                
+                  <i class="theme-icon theme_code" aria-hidden="true"></i>
+                
+                <span class="mobile-menu-link-label">题库</span>
+              </a>
+            </li>
+          
+            
+            
+            <li>
+              <a
+                class="nav-link"
+                href="/blog/categories/"
+              >
+                
+                  <i class="theme-icon theme_folder-simple" aria-hidden="true"></i>
+                
+                <span class="mobile-menu-link-label">分类</span>
+              </a>
+            </li>
+          
+            
+            
+            <li>
+              <a
+                class="nav-link"
+                href="/blog/tags/"
+              >
+                
+                  <i class="theme-icon theme_bookmark-simple" aria-hidden="true"></i>
+                
+                <span class="mobile-menu-link-label">标签</span>
+              </a>
+            </li>
+          
+            
+            
+            <li>
+              <a
+                class="nav-link"
+                href="/blog/archives/"
+              >
+                
+                  <i class="theme-icon theme_archive" aria-hidden="true"></i>
+                
+                <span class="mobile-menu-link-label">归档</span>
+              </a>
+            </li>
+          
+          <li>
+            <a
+              class="nav-link"
+              href="https://github.com/hgnulb"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub（新窗口打开）"
+            >
+              <i class="theme-icon theme_github" aria-hidden="true"></i>
+              <span class="mobile-menu-link-label">GitHub</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <button class="mobile-menu-close sr-only" type="button" data-mobile-menu-close>
+        关闭导航菜单
+      </button>
+    </div>
+  </nav>
+</header>
+
+  <main class="body" id="main-content" tabindex="-1">
+    <div class="main-content">
+      
+
+
+<article
+  class="article-body layout-article"
+  data-blockquote-color=""
+>
+  <div class="article-inner">
+    <header class="page-header">
+      <h1 class="entry-title" data-title="LeetCode 487. 最大连续1的个数 II">
+        
+        
+          <a
+            class="problem-link"
+            href="https://leetcode.cn/problems/max-consecutive-ones-ii/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="在新标签页打开原题"
+            >LeetCode 487. 最大连续1的个数 II&nbsp;<i
+              class="theme-icon theme_arrow-right"
+              aria-hidden="true"
+            ></i></a>
+        
+      </h1>
+    </header>
+    <div class="meta">
+  <section class="post-date-publish" aria-label="文章发布信息">
+    <span class="post-meta-pill post-meta-published">
+      <i class="theme-icon theme_calendar-blank theme-icon-16 theme-icon-muted" aria-hidden="true"></i>
+      <time
+        class="date-pub updated"
+        title="2024-10-09 06:19:13"
+        datetime="2024-10-09T06:19:13+08:00"
+      >
+        2024-10-09
+      </time>
+    </span>
+    <span class="post-meta-pill post-meta-author">
+      <i class="theme-icon theme_user theme-icon-16 theme-icon-muted" aria-hidden="true"></i>
+      <a class="author" href="/blog/" rel="author">
+        HGNULB
+      </a>
+    </span>
+    
+  
+  
+  
+  
+    <span
+      class="post-meta-pill post-meta-reading-time"
+      title="正文 1139 字 · 英文 153 词 · 代码 79 行"
+      aria-label="预计阅读时间约 6 分钟，正文 1139 字 · 英文 153 词 · 代码 79 行"
+    >
+      <i class="theme-icon theme_clock-countdown theme-icon-16 theme-icon-muted" aria-hidden="true"></i>
+      <span>约 6 分钟</span>
+    </span>
+  
+
+
+    
+      
+        <span class="post-meta-problem">
+          
+            <span class="post-meta-pill post-meta-difficulty">
+              <i
+    class="emoji difficulty-icon xhs_emoji_xhs_25"
+    role="img"
+    aria-label="难度：中等"
+    title="中等"
+  ></i><span aria-hidden="true">中等</span>
+            </span>
+          
+          
+        </span>
+      
+    
+  </section>
+  
+    <details class="post-meta-details">
+      <summary class="post-meta-details-summary">
+        <span class="post-meta-details-heading">
+          <span>文章信息</span>
+          <span class="post-meta-details-count">
+            5 个分类
+            
+              <span aria-hidden="true"> · </span>
+            
+            3 个标签
+          </span>
+        </span>
+        <i
+          class="theme-icon theme_caret-down post-meta-details-chevron theme-icon-12 theme-icon-muted"
+          aria-hidden="true"
+        ></i>
+      </summary>
+      <div class="post-meta-details-content">
+        
+          
+
+
+
+
+
+          
+          
+            <div class="post-list-linear">
+              <div class="post-list-head">分类</div>
+              <div class="post-meta-badges">
+                
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/5493192774/" title="LeetCode">
+    LeetCode
+  </a>
+
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/0248066872/" title="会员题">
+    会员题
+  </a>
+
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/7212274093/" title="中等">
+    中等
+  </a>
+
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/7437809238/" title="未解决">
+    未解决
+  </a>
+
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/9045593873/" title="待学习">
+    待学习
+  </a>
+
+
+              </div>
+            </div>
+          
+        
+        
+          
+
+
+
+
+
+          <div class="post-list-tag post-list-linear">
+            <div class="post-list-head">标签</div>
+            <div class="post-meta-badges">
+              
+  
+  
+  <a class="post-meta-badge" href="/blog/tags/4619169239/" title="数组">
+    数组
+  </a>
+
+  
+  
+  <a class="post-meta-badge" href="/blog/tags/2065954540/" title="动态规划">
+    动态规划
+  </a>
+
+  
+  
+  <a class="post-meta-badge" href="/blog/tags/5692196181/" title="滑动窗口">
+    滑动窗口
+  </a>
+
+
+            </div>
+          </div>
+        
+      </div>
+    </details>
+  
+</div>
+
+    <h2 id="题目描述">
+<a class="anchor" href="#%E9%A2%98%E7%9B%AE%E6%8F%8F%E8%BF%B0" aria-hidden="true"><span class="octicon octicon-link"></span></a>题目描述</h2>
+
+<blockquote>
+  <p>给定一个只含 <code>0</code> 和 <code>1</code> 的数组 <code>nums</code>，可以把至多一个 0 改成 1。请返回能得到的最长连续 1 的个数。</p>
+</blockquote>
+
+<p><strong>示例 1：</strong></p>
+
+<blockquote>
+  <p><strong>输入：</strong> <code>nums = [1,0,1,1,0]</code><br>
+<strong>输出：</strong> <code>4</code><br>
+<strong>解释：</strong> 把下标 1 的 0 改成 1，前四个数就都是 1。</p>
+</blockquote>
+
+<p><strong>示例 2：</strong></p>
+
+<blockquote>
+  <p><strong>输入：</strong> <code>nums = [0,0,1]</code><br>
+<strong>输出：</strong> <code>2</code><br>
+<strong>解释：</strong> 把第二个 0 改成 1，末尾有两个连续的 1。</p>
+</blockquote>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+  <li>
+<code>1 &lt;= nums.length &lt;= 10^5</code>。</li>
+  <li>也可以不做任何修改。</li>
+</ul>
+
+<h2 id="解法一滑动窗口统计零的个数">
+<a class="anchor" href="#%E8%A7%A3%E6%B3%95%E4%B8%80%E6%BB%91%E5%8A%A8%E7%AA%97%E5%8F%A3%E7%BB%9F%E8%AE%A1%E9%9B%B6%E7%9A%84%E4%B8%AA%E6%95%B0" aria-hidden="true"><span class="octicon octicon-link"></span></a>解法一：滑动窗口统计零的个数</h2>
+
+<h3 id="核心思想">
+<a class="anchor" href="#%E6%A0%B8%E5%BF%83%E6%80%9D%E6%83%B3" aria-hidden="true"><span class="octicon octicon-link"></span></a>核心思想</h3>
+
+<p>数组里只有 0 和 1，可以把至多一个 0 变成 1，求能得到的最长连续 1 的长度。也可以一次都不翻转，输入不必修改。</p>
+
+<p>只要一段里最多有一个 0，就能把它变成全 1。让窗口右端不断向右扩张，碰到第二个 0 时，再把左端移过第一个 0，尽量留下中间那些 1。</p>
+
+<p>例如 <code>[1,0,1,1,0,1]</code>，读完前四个数时，窗口只有一个 0，长度为 4。读到第二个 0 后，先移走开头的 1，仍有两个 0，还要移走前一个 0。留下 <code>[1,1,0]</code>，末尾再接一个 1 又能达到长度 4。</p>
+
+<ol>
+  <li>令左端 <code>left</code>、零的个数 <code>zeroCount</code> 和答案 <code>ans</code> 都为 0。</li>
+  <li>右端 <code>right</code> 每次前进一格，若新进来的数是 0，就让 <code>zeroCount</code> 加一。</li>
+  <li>只要 <code>zeroCount &gt; 1</code> 就移走最左边的数。如果移走的是 0，先将计数减一，再让 <code>left</code> 前进。</li>
+  <li>用合法窗口长度 <code>right - left + 1</code> 更新 <code>ans</code>，扫描完返回最大值。</li>
+</ol>
+
+<h3 id="代码实现">
+<a class="anchor" href="#%E4%BB%A3%E7%A0%81%E5%AE%9E%E7%8E%B0" aria-hidden="true"><span class="octicon octicon-link"></span></a>代码实现</h3>
+
+<div class="language-java highlighter-shiki"><pre class="shiki light-plus" style="background-color:#FFFFFF;color:#000000" tabindex="0"><code><span class="line"><span style="color:#0000FF">class</span><span style="color:#267F99"> Solution</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#0000FF">    public</span><span style="color:#267F99"> int</span><span style="color:#795E26"> findMaxConsecutiveOnes</span><span style="color:#000000">(</span><span style="color:#267F99">int</span><span style="color:#000000">[] </span><span style="color:#001080">nums</span><span style="color:#000000">) {</span></span>
+<span class="line"><span style="color:#267F99">        int</span><span style="color:#001080"> left</span><span style="color:#000000"> = </span><span style="color:#098658">0</span><span style="color:#000000">;</span></span>
+<span class="line"><span style="color:#267F99">        int</span><span style="color:#001080"> zeroCount</span><span style="color:#000000"> = </span><span style="color:#098658">0</span><span style="color:#000000">;</span></span>
+<span class="line"><span style="color:#267F99">        int</span><span style="color:#001080"> ans</span><span style="color:#000000"> = </span><span style="color:#098658">0</span><span style="color:#000000">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#AF00DB">        for</span><span style="color:#000000"> (</span><span style="color:#267F99">int</span><span style="color:#001080"> right</span><span style="color:#000000"> = </span><span style="color:#098658">0</span><span style="color:#000000">; right &lt; </span><span style="color:#001080">nums</span><span style="color:#000000">.</span><span style="color:#001080">length</span><span style="color:#000000">; right++) {</span></span>
+<span class="line"><span style="color:#AF00DB">            if</span><span style="color:#000000"> (nums[right] == </span><span style="color:#098658">0</span><span style="color:#000000">) {</span></span>
+<span class="line"><span style="color:#000000">                zeroCount++;</span></span>
+<span class="line"><span style="color:#000000">            }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#008000">            // 窗口中的零就是需要翻转的数量，超额时持续缩左边直到合法。</span></span>
+<span class="line"><span style="color:#AF00DB">            while</span><span style="color:#000000"> (zeroCount &gt; </span><span style="color:#098658">1</span><span style="color:#000000">) {</span></span>
+<span class="line"><span style="color:#AF00DB">                if</span><span style="color:#000000"> (nums[left] == </span><span style="color:#098658">0</span><span style="color:#000000">) {</span></span>
+<span class="line"><span style="color:#000000">                    zeroCount--;</span></span>
+<span class="line"><span style="color:#000000">                }</span></span>
+<span class="line"><span style="color:#000000">                left++;</span></span>
+<span class="line"><span style="color:#000000">            }</span></span>
+<span class="line"><span style="color:#000000">            ans = </span><span style="color:#001080">Math</span><span style="color:#000000">.</span><span style="color:#795E26">max</span><span style="color:#000000">(ans, right - left + </span><span style="color:#098658">1</span><span style="color:#000000">);</span></span>
+<span class="line"><span style="color:#000000">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#AF00DB">        return</span><span style="color:#000000"> ans;</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"><span style="color:#000000">}</span></span>
+<span class="line"></span></code></pre></div>
+
+<div class="language-go highlighter-shiki"><pre class="shiki light-plus" style="background-color:#FFFFFF;color:#000000" tabindex="0"><code><span class="line"><span style="color:#0000FF">func</span><span style="color:#795E26"> findMaxConsecutiveOnes</span><span style="color:#000000">(</span><span style="color:#001080">nums</span><span style="color:#000000"> []</span><span style="color:#267F99">int</span><span style="color:#000000">) </span><span style="color:#267F99">int</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#001080">    left</span><span style="color:#000000"> := </span><span style="color:#098658">0</span></span>
+<span class="line"><span style="color:#001080">    zeroCount</span><span style="color:#000000"> := </span><span style="color:#098658">0</span></span>
+<span class="line"><span style="color:#001080">    ans</span><span style="color:#000000"> := </span><span style="color:#098658">0</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#AF00DB">    for</span><span style="color:#001080"> right</span><span style="color:#000000"> := </span><span style="color:#098658">0</span><span style="color:#000000">; </span><span style="color:#001080">right</span><span style="color:#000000"> &lt; </span><span style="color:#795E26">len</span><span style="color:#000000">(</span><span style="color:#001080">nums</span><span style="color:#000000">); </span><span style="color:#001080">right</span><span style="color:#000000">++ {</span></span>
+<span class="line"><span style="color:#AF00DB">        if</span><span style="color:#001080"> nums</span><span style="color:#000000">[</span><span style="color:#001080">right</span><span style="color:#000000">] == </span><span style="color:#098658">0</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#001080">            zeroCount</span><span style="color:#000000">++</span></span>
+<span class="line"><span style="color:#000000">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#008000">        // 窗口中的零就是需要翻转的数量，超额时持续缩左边直到合法。</span></span>
+<span class="line"><span style="color:#AF00DB">        for</span><span style="color:#001080"> zeroCount</span><span style="color:#000000"> &gt; </span><span style="color:#098658">1</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#AF00DB">            if</span><span style="color:#001080"> nums</span><span style="color:#000000">[</span><span style="color:#001080">left</span><span style="color:#000000">] == </span><span style="color:#098658">0</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#001080">                zeroCount</span><span style="color:#000000">--</span></span>
+<span class="line"><span style="color:#000000">            }</span></span>
+<span class="line"><span style="color:#001080">            left</span><span style="color:#000000">++</span></span>
+<span class="line"><span style="color:#000000">        }</span></span>
+<span class="line"><span style="color:#001080">        ans</span><span style="color:#000000"> = </span><span style="color:#795E26">max</span><span style="color:#000000">(</span><span style="color:#001080">ans</span><span style="color:#000000">, </span><span style="color:#001080">right</span><span style="color:#000000">-</span><span style="color:#001080">left</span><span style="color:#000000">+</span><span style="color:#098658">1</span><span style="color:#000000">)</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#AF00DB">    return</span><span style="color:#001080"> ans</span></span>
+<span class="line"><span style="color:#000000">}</span></span>
+<span class="line"></span></code></pre></div>
+
+<p>第二个 0 进来时，左端刚好越过前一个 0，就得到了以当前位置结尾的最长可行段。</p>
+
+<ul>
+  <li>允许零次翻转。<code>[1,1,1]</code> 的答案是 3，无需删掉或扣除一位。</li>
+  <li>窗口里有两个 0 时，移走一个 1 并不能解决问题，要一直缩到移出旧的 0。</li>
+</ul>
+
+<h3 id="复杂度分析">
+<a class="anchor" href="#%E5%A4%8D%E6%9D%82%E5%BA%A6%E5%88%86%E6%9E%90" aria-hidden="true"><span class="octicon octicon-link"></span></a>复杂度分析</h3>
+
+<ul>
+  <li>
+<strong>时间复杂度</strong>　$O(n)$，<code>n</code> 为数组长度，每个位置至多进窗口一次、出窗口一次。</li>
+  <li>
+<strong>空间复杂度</strong>　$O(1)$，只需两个下标、零的个数和最长记录。</li>
+</ul>
+
+<h2 id="解法二只记录两种连续长度适合流式输入">
+<a class="anchor" href="#%E8%A7%A3%E6%B3%95%E4%BA%8C%E5%8F%AA%E8%AE%B0%E5%BD%95%E4%B8%A4%E7%A7%8D%E8%BF%9E%E7%BB%AD%E9%95%BF%E5%BA%A6%E9%80%82%E5%90%88%E6%B5%81%E5%BC%8F%E8%BE%93%E5%85%A5" aria-hidden="true"><span class="octicon octicon-link"></span></a>解法二：只记录两种连续长度，适合流式输入</h2>
+
+<h3 id="核心思想-1">
+<a class="anchor" href="#%E6%A0%B8%E5%BF%83%E6%80%9D%E6%83%B3-1" aria-hidden="true"><span class="octicon octicon-link"></span></a>核心思想</h3>
+
+<p>如果数字一个个到来，读完就不能回头看，还可以只记两种长度。<code>noFlip</code> 是以当前数字结尾、完全没有 0 的最长段。<code>oneFlip</code> 是同样在这里结尾、最多有一个 0 的最长段。</p>
+
+<p>遇到 1，两段都能直接延长。遇到 0，若想保留这个位置，唯一的翻转机会就必须用在这里，前面只能接一串纯 1。因此新的 <code>oneFlip</code> 等于旧的 <code>noFlip + 1</code>，而 <code>noFlip</code> 要清零。</p>
+
+<p>例如读完 <code>[1,0,1,1]</code>，两个长度分别为 2 和 4。再读一个 0，只有紧挨着它的两个 1 能留下，所以允许翻转的长度变成 3，纯 1 的长度变成 0。此前出现过的 4 仍是最长记录。</p>
+
+<ol>
+  <li>把 <code>noFlip</code>、<code>oneFlip</code> 和 <code>ans</code> 都初始化为 0。</li>
+  <li>依次读数。读到 1，两个长度都加一。</li>
+  <li>读到 0，先令 <code>oneFlip = noFlip + 1</code>，再令 <code>noFlip = 0</code>。</li>
+  <li>每次都用 <code>oneFlip</code> 更新 <code>ans</code>，读完返回 <code>ans</code>。</li>
+</ol>
+
+<h3 id="代码实现-1">
+<a class="anchor" href="#%E4%BB%A3%E7%A0%81%E5%AE%9E%E7%8E%B0-1" aria-hidden="true"><span class="octicon octicon-link"></span></a>代码实现</h3>
+
+<div class="language-java highlighter-shiki"><pre class="shiki light-plus" style="background-color:#FFFFFF;color:#000000" tabindex="0"><code><span class="line"><span style="color:#0000FF">class</span><span style="color:#267F99"> Solution</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#0000FF">    public</span><span style="color:#267F99"> int</span><span style="color:#795E26"> findMaxConsecutiveOnes</span><span style="color:#000000">(</span><span style="color:#267F99">int</span><span style="color:#000000">[] </span><span style="color:#001080">nums</span><span style="color:#000000">) {</span></span>
+<span class="line"><span style="color:#008000">        // noFlip 是末尾连续 1 的长度，oneFlip 是末尾最多含一个 0 的连续长度。</span></span>
+<span class="line"><span style="color:#267F99">        int</span><span style="color:#001080"> noFlip</span><span style="color:#000000"> = </span><span style="color:#098658">0</span><span style="color:#000000">;</span></span>
+<span class="line"><span style="color:#267F99">        int</span><span style="color:#001080"> oneFlip</span><span style="color:#000000"> = </span><span style="color:#098658">0</span><span style="color:#000000">;</span></span>
+<span class="line"><span style="color:#267F99">        int</span><span style="color:#001080"> ans</span><span style="color:#000000"> = </span><span style="color:#098658">0</span><span style="color:#000000">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#AF00DB">        for</span><span style="color:#000000"> (</span><span style="color:#267F99">int</span><span style="color:#001080"> value</span><span style="color:#AF00DB"> :</span><span style="color:#000000"> nums) {</span></span>
+<span class="line"><span style="color:#AF00DB">            if</span><span style="color:#000000"> (value == </span><span style="color:#098658">1</span><span style="color:#000000">) {</span></span>
+<span class="line"><span style="color:#000000">                noFlip++;</span></span>
+<span class="line"><span style="color:#000000">                oneFlip++;</span></span>
+<span class="line"><span style="color:#000000">            } </span><span style="color:#AF00DB">else</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#008000">                // 当前零用掉了唯一的翻转机会，只能接在连续的 1 后面。</span></span>
+<span class="line"><span style="color:#000000">                oneFlip = noFlip + </span><span style="color:#098658">1</span><span style="color:#000000">;</span></span>
+<span class="line"><span style="color:#000000">                noFlip = </span><span style="color:#098658">0</span><span style="color:#000000">;</span></span>
+<span class="line"><span style="color:#000000">            }</span></span>
+<span class="line"><span style="color:#000000">            ans = </span><span style="color:#001080">Math</span><span style="color:#000000">.</span><span style="color:#795E26">max</span><span style="color:#000000">(ans, oneFlip);</span></span>
+<span class="line"><span style="color:#000000">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#AF00DB">        return</span><span style="color:#000000"> ans;</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"><span style="color:#000000">}</span></span>
+<span class="line"></span></code></pre></div>
+
+<div class="language-go highlighter-shiki"><pre class="shiki light-plus" style="background-color:#FFFFFF;color:#000000" tabindex="0"><code><span class="line"><span style="color:#0000FF">func</span><span style="color:#795E26"> findMaxConsecutiveOnes</span><span style="color:#000000">(</span><span style="color:#001080">nums</span><span style="color:#000000"> []</span><span style="color:#267F99">int</span><span style="color:#000000">) </span><span style="color:#267F99">int</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#008000">    // noFlip 是末尾连续 1 的长度，oneFlip 是末尾最多含一个 0 的连续长度。</span></span>
+<span class="line"><span style="color:#001080">    noFlip</span><span style="color:#000000">, </span><span style="color:#001080">oneFlip</span><span style="color:#000000">, </span><span style="color:#001080">ans</span><span style="color:#000000"> := </span><span style="color:#098658">0</span><span style="color:#000000">, </span><span style="color:#098658">0</span><span style="color:#000000">, </span><span style="color:#098658">0</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#AF00DB">    for</span><span style="color:#001080"> _</span><span style="color:#000000">, </span><span style="color:#001080">value</span><span style="color:#000000"> := </span><span style="color:#AF00DB">range</span><span style="color:#001080"> nums</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#AF00DB">        if</span><span style="color:#001080"> value</span><span style="color:#000000"> == </span><span style="color:#098658">1</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#001080">            noFlip</span><span style="color:#000000">++</span></span>
+<span class="line"><span style="color:#001080">            oneFlip</span><span style="color:#000000">++</span></span>
+<span class="line"><span style="color:#000000">        } </span><span style="color:#AF00DB">else</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#008000">            // 当前零用掉了唯一的翻转机会，只能接在连续的 1 后面。</span></span>
+<span class="line"><span style="color:#001080">            oneFlip</span><span style="color:#000000"> = </span><span style="color:#001080">noFlip</span><span style="color:#000000"> + </span><span style="color:#098658">1</span></span>
+<span class="line"><span style="color:#001080">            noFlip</span><span style="color:#000000"> = </span><span style="color:#098658">0</span></span>
+<span class="line"><span style="color:#000000">        }</span></span>
+<span class="line"><span style="color:#001080">        ans</span><span style="color:#000000"> = </span><span style="color:#795E26">max</span><span style="color:#000000">(</span><span style="color:#001080">ans</span><span style="color:#000000">, </span><span style="color:#001080">oneFlip</span><span style="color:#000000">)</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#AF00DB">    return</span><span style="color:#001080"> ans</span></span>
+<span class="line"><span style="color:#000000">}</span></span>
+<span class="line"></span></code></pre></div>
+
+<p>遇到 0 就把唯一一次翻转留给它，接在前面那段连续的纯 1 后面。</p>
+
+<ul>
+  <li>先使用旧的 <code>noFlip</code> 再清零，顺序反了会把 <code>[1,1,0]</code> 最后的可行长度错算成 1。</li>
+</ul>
+
+<h3 id="复杂度分析-1">
+<a class="anchor" href="#%E5%A4%8D%E6%9D%82%E5%BA%A6%E5%88%86%E6%9E%90-1" aria-hidden="true"><span class="octicon octicon-link"></span></a>复杂度分析</h3>
+
+<ul>
+  <li>
+<strong>时间复杂度</strong>　$O(n)$，每读一个数只更新两个长度和一次最大值。</li>
+  <li>
+<strong>空间复杂度</strong>　$O(1)$，只保留三个计数，不需要保存或回看之前的输入。</li>
+</ul>
+
+<h2 id="解法对比">
+<a class="anchor" href="#%E8%A7%A3%E6%B3%95%E5%AF%B9%E6%AF%94" aria-hidden="true"><span class="octicon octicon-link"></span></a>解法对比</h2>
+
+<p>滑动窗口适合扩展到允许翻转多次。按结尾维护两种长度时，每来一个数字就能直接更新结果。</p>
+
+<h2 id="求最长的滑动窗口总结">
+<a class="anchor" href="#%E6%B1%82%E6%9C%80%E9%95%BF%E7%9A%84%E6%BB%91%E5%8A%A8%E7%AA%97%E5%8F%A3%E6%80%BB%E7%BB%93" aria-hidden="true"><span class="octicon octicon-link"></span></a>求最长的滑动窗口总结</h2>
+
+<p>窗口向右多收一个元素后，先判断条件是否被破坏。例如至多两种字符时，出现第三种才需要收缩。</p>
+
+<div class="language-text highlighter-shiki"><pre class="shiki light-plus" style="background-color:#FFFFFF;color:#000000" tabindex="0"><code><span class="line"><span>右端加入一个元素</span></span>
+<span class="line"><span>只要窗口不合法，就移出左端元素</span></span>
+<span class="line"><span>窗口重新合法后，更新最长长度</span></span>
+<span class="line"><span></span></span></code></pre></div>
+
+<blockquote>
+  <p><strong>面试速记</strong></p>
+
+  <ul>
+    <li>求最长，先恢复合法再更新。</li>
+    <li>能直接跳到重复位置之后时，左端也不能后退。</li>
+  </ul>
+</blockquote>
+
+<h2 id="相似题目">
+<a class="anchor" href="#%E7%9B%B8%E4%BC%BC%E9%A2%98%E7%9B%AE" aria-hidden="true"><span class="octicon octicon-link"></span></a>相似题目</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>题目链接</th>
+      <th>难度</th>
+      <th>考察内容</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+<a href="/blog/2024/20555284">487. 最大连续 1 的个数 II</a> <strong>（本题）</strong>
+</td>
+      <td>中等</td>
+      <td>滑动窗口 / 两种后缀长度递推。维护至多含一个 0 的窗口，或只记以当前位结尾的纯 1 长度和允许翻转一次的长度。</td>
+    </tr>
+    <tr>
+      <td><a href="/blog/2023/75262525">1004. 最大连续 1 的个数 III</a></td>
+      <td>中等</td>
+      <td>滑动窗口统计零的个数。把窗口内的 0 从至多一个放宽到至多 k 个，超过上限再收缩左边界。</td>
+    </tr>
+    <tr>
+      <td><a href="/blog/2023/39421249">485. 最大连续 1 的个数</a></td>
+      <td>简单</td>
+      <td>一次扫描记录连续长度。只保留不含 0 的后缀长度，遇到 1 就加一，遇到 0 就从头计数。</td>
+    </tr>
+    <tr>
+      <td><a href="/blog/2022/96513766">424. 替换后的最长重复字符</a></td>
+      <td>中等</td>
+      <td>枚举目标字母 + 滑动窗口。把目标从固定的 1 改成逐个尝试的字母，窗口里每个不同字符占一次替换机会，超额就收缩。</td>
+    </tr>
+  </tbody>
+</table>
+
+    <footer class="post-nav-footer">
+  <nav class="post-navigation" aria-label="相邻文章">
+    
+      <a
+        class="post-navigation-link post-navigation-prev"
+        href="/blog/2024/91810127"
+        rel="prev"
+      >
+        <span class="post-navigation-label">
+          <i
+            class="theme-icon theme_arrow-left"
+            aria-hidden="true"
+          ></i>上一页
+        </span>
+        <span class="post-navigation-title">LeetCode 剑指 Offer 37. 序列化二叉树</span>
+      </a>
+    
+    
+      <a
+        class="post-navigation-link post-navigation-next"
+        href="/blog/2023/61216279"
+        rel="next"
+      >
+        <span class="post-navigation-label">
+          下一页<i
+            class="theme-icon theme_arrow-right"
+            aria-hidden="true"
+          ></i>
+        </span>
+        <span class="post-navigation-title">LeetCode 面试题 02.06. 回文链表</span>
+      </a>
+    
+  </nav>
+</footer>
+
+    <section class="post-copyright" aria-labelledby="post-copyright-title">
+  <div class="post-copyright-title" id="post-copyright-title">转载与许可</div>
+  <div class="post-copyright-details">
+    <div class="post-copyright-author">
+      <strong class="post-copyright-meta">作者</strong>
+      <span class="post-copyright-content">
+        <a href="/blog/" rel="author">HGNULB</a>
+      </span>
+    </div>
+    <div class="post-copyright-type">
+      <strong class="post-copyright-meta">链接</strong>
+      <span class="post-copyright-content">
+        <a href="https://hgnulb.github.io/blog/2024/20555284">
+          https://hgnulb.github.io/blog/2024/20555284
+        </a>
+      </span>
+    </div>
+    <div class="post-copyright-notice">
+      <strong class="post-copyright-meta">许可</strong>
+      <span class="post-copyright-content">
+        本博客所有文章除特别声明外，均采用
+        <a
+          href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans"
+          rel="license noopener noreferrer"
+          target="_blank"
+        >CC BY-NC-SA 4.0</a>
+        许可协议，转载请注明出处！
+      </span>
+    </div>
+  </div>
+</section>
+
+  </div>
+</article>
+
+    </div>
+    
+
+
+  <aside class="sidebar sidebar-toc-panel" aria-label="文章目录侧栏">
+    <div class="sidebar-content">
+      <button
+        class="sidebar-collapse-toggle"
+        type="button"
+        aria-label="收起文章目录"
+        title="收起文章目录"
+        aria-controls="sidebar-toc-content"
+        aria-expanded="true"
+        data-sidebar-toc-toggle
+      >
+        <i class="theme-icon theme_caret-down theme-icon-16" aria-hidden="true"></i>
+      </button>
+      
+  
+  
+  
+    <div class="sidebar-toc" id="sidebar-toc-content">
+      <div class="sidebar-toc-title">
+        <i class="theme-icon theme_book-open theme-icon-16 theme-icon-body" aria-hidden="true"></i>
+        <span>文章目录</span>
+      </div>
+      <nav id="sidebar-table-of-contents" aria-label="文章目录"><ol id="markdown-toc" class="markdown-toc">
+<li class="markdown-toc-entry markdown-toc-h2"><a href="#题目描述">题目描述</a></li>
+<li class="markdown-toc-entry markdown-toc-h2"><a href="#解法一滑动窗口统计零的个数">解法一：滑动窗口统计零的个数</a>
+<ol class="sub-markdown-toc">
+<li class="markdown-toc-entry markdown-toc-h3"><a href="#核心思想">核心思想</a></li>
+<li class="markdown-toc-entry markdown-toc-h3"><a href="#代码实现">代码实现</a></li>
+<li class="markdown-toc-entry markdown-toc-h3"><a href="#复杂度分析">复杂度分析</a></li>
+</ol>
+</li>
+<li class="markdown-toc-entry markdown-toc-h2"><a href="#解法二只记录两种连续长度适合流式输入">解法二：只记录两种连续长度，适合流式输入</a>
+<ol class="sub-markdown-toc">
+<li class="markdown-toc-entry markdown-toc-h3"><a href="#核心思想-1">核心思想</a></li>
+<li class="markdown-toc-entry markdown-toc-h3"><a href="#代码实现-1">代码实现</a></li>
+<li class="markdown-toc-entry markdown-toc-h3"><a href="#复杂度分析-1">复杂度分析</a></li>
+</ol>
+</li>
+<li class="markdown-toc-entry markdown-toc-h2"><a href="#解法对比">解法对比</a></li>
+<li class="markdown-toc-entry markdown-toc-h2"><a href="#求最长的滑动窗口总结">求最长的滑动窗口总结</a></li>
+<li class="markdown-toc-entry markdown-toc-h2"><a href="#相似题目">相似题目</a></li>
+</ol></nav>
+    </div>
+  
+
+    </div>
+  </aside>
+
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p class="copyright">
+      Copyright ©2017-2026
+      <a href="/blog/">走在修行的大街上</a>
+      All rights reserved
+    </p>
+    <p id="sitetime" class="site-time" data-created="2017-12-26"></p>
+    
+      <div class="footer-stats" data-busuanzi>
+        
+        <p id="busuanzi_container_page_pv">
+          本文阅读量<span id="busuanzi_value_page_pv"></span>次
+        </p>
+        
+        
+        <p id="busuanzi_container_site_pv">
+          本站访问量<span id="busuanzi_value_site_pv"></span>次
+        </p>
+        
+        
+        <p id="busuanzi_container_site_uv">
+          本站访客数<span id="busuanzi_value_site_uv"></span>人
+        </p>
+      </div>
+    
+  </div>
+  <button
+    class="back-to-top"
+    type="button"
+    aria-label="回到顶部"
+    title="返回顶部"
+  >
+    <i class="emoji xhs_emoji_xhs_29" aria-hidden="true"></i>
+  </button>
+</footer>
+
+</div>
+
+
+<script type="module" src="/blog/assets/js/blog.bundle.min.js?v=e6960c1e613b"></script>
+
+
+  </body>
+</html>
