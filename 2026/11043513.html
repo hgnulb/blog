@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    
+    
+    <title>LeetCode 1188. 设计有限阻塞队列 | 走在修行的大街上</title>
+    <meta charset="utf-8" />
+<meta content="width=device-width, initial-scale=1" name="viewport" />
+<meta content="#fdfdf7" name="theme-color" />
+<meta
+  content="HGNULB,多线程"
+  name="keywords"
+/>
+
+<!-- Begin Jekyll SEO tag v2.9.0 -->
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="LeetCode 1188. 设计有限阻塞队列" />
+<meta name="author" content="HGNULB" />
+<meta property="og:locale" content="zh_CN" />
+<meta name="description" content="题目描述" />
+<meta name="twitter:description" property="og:description" content="题目描述" />
+<link rel="canonical" href="https://hgnulb.github.io/blog/2026/11043513" />
+<meta property="og:url" content="https://hgnulb.github.io/blog/2026/11043513" />
+<meta property="og:site_name" content="走在修行的大街上" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2022-05-08T22:25:18+08:00" />
+<meta property="article:modified_time" content="2022-05-08T22:25:18+08:00" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="LeetCode 1188. 设计有限阻塞队列" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"HGNULB"},"dateModified":"2022-05-08T22:25:18+08:00","datePublished":"2022-05-08T22:25:18+08:00","description":"题目描述","headline":"LeetCode 1188. 设计有限阻塞队列","mainEntityOfPage":{"@type":"WebPage","@id":"https://hgnulb.github.io/blog/2026/11043513"},"url":"https://hgnulb.github.io/blog/2026/11043513"}</script>
+<!-- End Jekyll SEO tag -->
+
+<link href="/blog/assets/images/theme/profile.jpg?v=04ad95c24d11" rel="icon" type="image/jpeg" />
+
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link
+  rel="preload"
+  href="https://cdn.jsdelivr.net/gh/hgnulb/blog@gh-pages/assets/libs/fonts/anthropic/AnthropicSerifVariable-Text.woff2"
+  as="font"
+  type="font/woff2"
+  crossorigin
+/>
+<link href="/blog/assets/libs/modern-normalize.css" rel="stylesheet" />
+<link href="/blog/assets/css/blog.css?v=dd8a4877be05" rel="stylesheet" type="text/css" />
+<meta
+  name="site-config"
+  content="[]"
+  data-asset-prefix="https://cdn.jsdelivr.net/gh/hgnulb/blog@gh-pages"
+  data-search-url="/blog/posts.json"
+  data-search-not-found="抱歉，没有找到相关内容"
+/>
+
+  </head>
+  
+  
+  <body class="has-sidebar-toc">
+    <a class="skip-link" href="#main-content">跳到正文</a>
+<div
+  class="search-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-label="搜索文章"
+  aria-hidden="true"
+  inert
+>
+  <div class="search-modal-content" role="document">
+    <div class="search-control">
+      <label class="sr-only" for="search-input">搜索标题、标签、分类…</label>
+      <i
+        class="theme-icon theme_magnifying-glass search-leading-icon theme-icon-16 theme-icon-muted"
+        aria-hidden="true"
+      ></i>
+      <input
+        id="search-input"
+        aria-controls="results-container"
+        aria-describedby="search-status"
+        autocomplete="off"
+        autocapitalize="none"
+        data-1p-ignore="true"
+        data-bwignore="true"
+        data-form-type="other"
+        data-lpignore="true"
+        enterkeyhint="search"
+        inputmode="search"
+        name="site-search"
+        placeholder="搜索标题、标签、分类…"
+        role="searchbox"
+        spellcheck="false"
+        tabindex="-1"
+        type="search"
+      />
+      <button class="btn-close" type="button" aria-label="关闭搜索">
+        <i class="theme-icon theme_x" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="search-results">
+      <p class="search-status sr-only" id="search-status" aria-live="polite" aria-atomic="true"></p>
+      <ul id="results-container" aria-label="搜索结果"></ul>
+    </div>
+  </div>
+</div>
+
+<div id="page">
+  
+
+
+
+
+<header class="site-header">
+  <nav class="nav-global">
+    <div class="logo">
+      <button
+        class="btn-menu"
+        type="button"
+        aria-label="打开菜单"
+        aria-expanded="false"
+        aria-controls="mobile-menu-panel"
+      >
+        <i class="theme-icon theme_list" aria-hidden="true"></i>
+      </button>
+      <a
+        class="logo-link"
+        href="/blog/"
+        title="笔记共 41 篇"
+        aria-label="走在修行的大街上 博客首页"
+      >
+        <img
+          class="site-avatar"
+          src="/blog/assets/images/theme/profile.jpg"
+          alt=""
+          width="36"
+          height="36"
+        />
+        <span
+          class="site-greeting"
+          data-site-greeting
+          data-blog-name="走在修行的大街上"
+        >
+          <noscript>走在修行的大街上</noscript>
+        </span>
+        <script>
+  ;(function initSiteGreeting() {
+    const greeting = document.querySelector('[data-site-greeting]')
+    if (!greeting) return
+
+    const periods = [
+      [5, '夜深了'],
+      [9, '早上好', '早安'],
+      [11, '上午好'],
+      [14, '中午好'],
+      [18, '下午好'],
+      [23, '晚上好'],
+      [24, '夜深了'],
+    ]
+    const weekdays = { 0: '周末愉快', 4: '周四愉快', 5: '周五快乐', 6: '周末愉快' }
+    const key = 'blog:greeting'
+    let timer
+
+    function choose(options, until) {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(key))
+        if (saved?.until === until && options.includes(saved.text)) return saved.text
+
+        const text = options[Math.floor(Math.random() * options.length)]
+        sessionStorage.setItem(key, JSON.stringify({ until, text }))
+        return text
+      } catch {
+        return options[0]
+      }
+    }
+
+    function update() {
+      const now = new Date()
+      const hour = now.getHours()
+      const [endHour, ...options] = periods.find(([end]) => hour < end)
+      const day = now.getDay()
+      const special = day === 5 && hour >= 18 ? '周末愉快' : weekdays[day]
+      if (special && hour >= 5 && hour < 23) options.push(special)
+      options.push('欢迎回来')
+
+      const until = new Date(now).setHours(endHour, 0, 0, 0)
+      greeting.textContent = `${choose(options, until)}，${greeting.dataset.blogName}`
+      clearTimeout(timer)
+      timer = setTimeout(update, until - now.getTime())
+    }
+
+    update()
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) update()
+    })
+  })()
+</script>
+
+      </a>
+      <button
+        class="btn-search"
+        type="button"
+        aria-label="搜索"
+      >
+        <i class="theme-icon theme_magnifying-glass" aria-hidden="true"></i>
+      </button>
+    </div>
+    <ul>
+      
+        
+        
+        
+        
+        <li>
+          <a
+            class="nav-link"
+            href="/blog/"
+            title="笔记共 41 篇"
+          >
+            <i class="theme-icon theme_books-outline" aria-hidden="true"></i>
+            <span>笔记</span>
+          </a>
+        </li>
+      
+        
+        
+        
+        
+        <li>
+          <a
+            class="nav-link is-active"
+            href="/blog/problems/" aria-current="page"
+            title="题库共 1583 篇题解"
+          >
+            <i class="theme-icon theme_code" aria-hidden="true"></i>
+            <span>题库</span>
+          </a>
+        </li>
+      
+        
+        
+        
+        
+        <li>
+          <a
+            class="nav-link"
+            href="/blog/categories/"
+            title="分类数 140"
+          >
+            <i class="theme-icon theme_folder-simple" aria-hidden="true"></i>
+            <span>分类</span>
+          </a>
+        </li>
+      
+        
+        
+        
+        
+        <li>
+          <a
+            class="nav-link"
+            href="/blog/tags/"
+            title="标签数 90"
+          >
+            <i class="theme-icon theme_bookmark-simple" aria-hidden="true"></i>
+            <span>标签</span>
+          </a>
+        </li>
+      
+        
+        
+        
+        
+        <li>
+          <a
+            class="nav-link"
+            href="/blog/archives/"
+            title="归档月数 82"
+          >
+            <i class="theme-icon theme_archive" aria-hidden="true"></i>
+            <span>归档</span>
+          </a>
+        </li>
+      
+      <li class="nav-search-item">
+        <button
+          class="btn-search nav-search nav-link nav-search-trigger"
+          type="button"
+          aria-label="搜索文章"
+          title="搜索文章（⌘K）"
+        >
+          <i class="theme-icon theme_magnifying-glass theme-icon-16" aria-hidden="true"></i>
+          <span class="nav-search-label">搜索...</span>
+          <kbd class="nav-search-shortcut" aria-label="Command + K">
+            <i class="theme-icon theme_command theme-icon-14" aria-hidden="true"></i>
+            <i class="theme-icon theme_letter-k theme-icon-14" aria-hidden="true"></i>
+          </kbd>
+        </button>
+      </li>
+      <li>
+        <a
+          class="nav-link nav-icon-link"
+          href="https://github.com/hgnulb"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="GitHub（新窗口打开）"
+          title="GitHub"
+        >
+          <i class="theme-icon theme_github theme-icon-28" aria-hidden="true"></i>
+        </a>
+      </li>
+    </ul>
+    <button
+      class="mobile-menu-backdrop"
+      type="button"
+      aria-label="关闭菜单"
+      tabindex="-1"
+      data-mobile-menu-backdrop
+    ></button>
+    <div
+      class="mobile-menu-panel"
+      id="mobile-menu-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="mobile-menu-title"
+      aria-hidden="true"
+      tabindex="-1"
+      inert
+    >
+      <section class="mobile-menu-profile" aria-labelledby="mobile-menu-title">
+        <a
+          class="mobile-menu-profile-home"
+          href="/blog/"
+          aria-label="返回博客首页"
+        >
+          <img
+            class="mobile-menu-profile-avatar"
+            src="/blog/assets/images/theme/profile.jpg"
+            alt=""
+            width="56"
+            height="56"
+          />
+        </a>
+        <div class="mobile-menu-identity">
+          <p class="mobile-menu-title" id="mobile-menu-title">走在修行的大街上</p>
+          <p class="mobile-menu-handle">@hgnulb</p>
+          <p class="mobile-menu-signature">选择比努力更重要，观念比选择更重要。</p>
+        </div>
+        <dl class="mobile-menu-stats" aria-label="博客统计">
+          <div>
+            <dt>笔记</dt>
+            <dd>
+              <a
+                href="/blog/"
+                aria-label="查看 41 篇笔记"
+              >41</a>
+            </dd>
+          </div>
+          <div>
+            <dt>题库</dt>
+            <dd>
+              <a
+                href="/blog/problems/"
+                aria-label="查看题库 1583 篇题解"
+              >1583</a>
+            </dd>
+          </div>
+          <div>
+            <dt>分类</dt>
+            <dd>
+              <a
+                href="/blog/categories/"
+                aria-label="查看 140 个分类"
+              >140</a>
+            </dd>
+          </div>
+          <div>
+            <dt>标签</dt>
+            <dd>
+              <a
+                href="/blog/tags/"
+                aria-label="查看 90 个标签"
+              >90</a>
+            </dd>
+          </div>
+          <div>
+            <dt>归档</dt>
+            <dd>
+              <a
+                href="/blog/archives/"
+                aria-label="查看 82 个月的归档"
+              >82</a>
+            </dd>
+          </div>
+        </dl>
+      </section>
+      <nav class="mobile-menu-links" aria-label="移动端导航">
+        <ul>
+          
+            
+            
+            <li>
+              <a
+                class="nav-link"
+                href="/blog/"
+              >
+                
+                  <i class="theme-icon theme_books-outline" aria-hidden="true"></i>
+                
+                <span class="mobile-menu-link-label">笔记</span>
+              </a>
+            </li>
+          
+            
+            
+            <li>
+              <a
+                class="nav-link is-active"
+                href="/blog/problems/" aria-current="page"
+              >
+                
+                  <i class="theme-icon theme_code" aria-hidden="true"></i>
+                
+                <span class="mobile-menu-link-label">题库</span>
+              </a>
+            </li>
+          
+            
+            
+            <li>
+              <a
+                class="nav-link"
+                href="/blog/categories/"
+              >
+                
+                  <i class="theme-icon theme_folder-simple" aria-hidden="true"></i>
+                
+                <span class="mobile-menu-link-label">分类</span>
+              </a>
+            </li>
+          
+            
+            
+            <li>
+              <a
+                class="nav-link"
+                href="/blog/tags/"
+              >
+                
+                  <i class="theme-icon theme_bookmark-simple" aria-hidden="true"></i>
+                
+                <span class="mobile-menu-link-label">标签</span>
+              </a>
+            </li>
+          
+            
+            
+            <li>
+              <a
+                class="nav-link"
+                href="/blog/archives/"
+              >
+                
+                  <i class="theme-icon theme_archive" aria-hidden="true"></i>
+                
+                <span class="mobile-menu-link-label">归档</span>
+              </a>
+            </li>
+          
+          <li>
+            <a
+              class="nav-link"
+              href="https://github.com/hgnulb"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub（新窗口打开）"
+            >
+              <i class="theme-icon theme_github" aria-hidden="true"></i>
+              <span class="mobile-menu-link-label">GitHub</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <button class="mobile-menu-close sr-only" type="button" data-mobile-menu-close>
+        关闭导航菜单
+      </button>
+    </div>
+  </nav>
+</header>
+
+  <main class="body" id="main-content" tabindex="-1">
+    <div class="main-content">
+      
+
+
+<article
+  class="article-body layout-article"
+  data-blockquote-color=""
+>
+  <div class="article-inner">
+    <header class="page-header">
+      <h1 class="entry-title" data-title="LeetCode 1188. 设计有限阻塞队列">
+        
+        
+          <a
+            class="problem-link"
+            href="https://leetcode.cn/problems/design-bounded-blocking-queue/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="在新标签页打开原题"
+            >LeetCode 1188. 设计有限阻塞队列&nbsp;<i
+              class="theme-icon theme_arrow-right"
+              aria-hidden="true"
+            ></i></a>
+        
+      </h1>
+    </header>
+    <div class="meta">
+  <section class="post-date-publish" aria-label="文章发布信息">
+    <span class="post-meta-pill post-meta-published">
+      <i class="theme-icon theme_calendar-blank theme-icon-16 theme-icon-muted" aria-hidden="true"></i>
+      <time
+        class="date-pub updated"
+        title="2022-05-08 22:25:18"
+        datetime="2022-05-08T22:25:18+08:00"
+      >
+        2022-05-08
+      </time>
+    </span>
+    <span class="post-meta-pill post-meta-author">
+      <i class="theme-icon theme_user theme-icon-16 theme-icon-muted" aria-hidden="true"></i>
+      <a class="author" href="/blog/" rel="author">
+        HGNULB
+      </a>
+    </span>
+    
+  
+  
+  
+  
+    <span
+      class="post-meta-pill post-meta-reading-time"
+      title="正文 1398 字 · 英文 90 词 · 代码 74 行"
+      aria-label="预计阅读时间约 10 分钟，正文 1398 字 · 英文 90 词 · 代码 74 行"
+    >
+      <i class="theme-icon theme_clock-countdown theme-icon-16 theme-icon-muted" aria-hidden="true"></i>
+      <span>约 10 分钟</span>
+    </span>
+  
+
+
+    
+      
+        <span class="post-meta-problem">
+          
+            <span class="post-meta-pill post-meta-difficulty">
+              <i
+    class="emoji difficulty-icon xhs_emoji_xhs_25"
+    role="img"
+    aria-label="难度：中等"
+    title="中等"
+  ></i><span aria-hidden="true">中等</span>
+            </span>
+          
+          
+            <span class="post-meta-pill post-meta-frequency" title="CodeTop 总考察次数">
+              <i
+                class="theme-icon theme_frequency-bars theme-icon-16 theme-icon-muted"
+                aria-hidden="true"
+              ></i>
+              <span>考察 1 次</span>
+            </span>
+          
+        </span>
+      
+    
+  </section>
+  
+    <details class="post-meta-details">
+      <summary class="post-meta-details-summary">
+        <span class="post-meta-details-heading">
+          <span>文章信息</span>
+          <span class="post-meta-details-count">
+            11 个分类
+            
+              <span aria-hidden="true"> · </span>
+            
+            1 个标签
+          </span>
+        </span>
+        <i
+          class="theme-icon theme_caret-down post-meta-details-chevron theme-icon-12 theme-icon-muted"
+          aria-hidden="true"
+        ></i>
+      </summary>
+      <div class="post-meta-details-content">
+        
+          
+
+
+
+
+
+          
+          
+            <div class="post-list-linear">
+              <div class="post-list-head">分类</div>
+              <div class="post-meta-badges">
+                
+  
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/5493192774/" title="LeetCode">
+    <span class="category-icon-label">LeetCode</span>
+
+  </a>
+
+  
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/3041435812/" title="CodeTop">
+    <span class="category-icon-label">CodeTop</span>
+
+  </a>
+
+  
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/6513065158/" title="牛客网">
+    <span class="category-icon-label">牛客网</span>
+
+  </a>
+
+  
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/0248066872/" title="会员题">
+    <span class="category-icon-label">会员题</span>
+
+  </a>
+
+  
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/7212274093/" title="中等">
+    <span class="category-icon-label"><i class="emoji xhs_emoji_xhs_25" aria-hidden="true"></i>中等</span>
+
+  </a>
+
+  
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/6062901042/" title="1">
+    <span class="category-icon-label">1</span>
+
+  </a>
+
+  
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/7437809238/" title="未解决">
+    <span class="category-icon-label"><i class="emoji lark_emoji_crossmark" aria-hidden="true"></i>未解决</span>
+
+  </a>
+
+  
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/9045593873/" title="题目分类">
+    <span class="category-icon-label"><i class="emoji lark_emoji_done" role="img" aria-label="lark_emoji_done"></i></span>
+
+  </a>
+
+  
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/0051425873/" title="数据结构设计经典题">
+    <span class="category-icon-label">数据结构设计经典题</span>
+
+  </a>
+
+  
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/2473558159/" title="多线程题">
+    <span class="category-icon-label">多线程题</span>
+
+  </a>
+
+
+              </div>
+            </div>
+          
+            <div class="post-list-linear">
+              <div class="post-list-head">公司</div>
+              <div class="post-meta-badges">
+                
+  
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/9733506750/" title="商汤">
+    <span class="category-icon-label">商汤</span>
+
+  </a>
+
+
+              </div>
+            </div>
+          
+        
+        
+          
+
+
+
+
+
+          <div class="post-list-tag post-list-linear">
+            <div class="post-list-head">标签</div>
+            <div class="post-meta-badges">
+              
+  
+  
+  <a class="post-meta-badge" href="/blog/tags/4625220551/" title="多线程">
+    多线程
+  </a>
+
+
+            </div>
+          </div>
+        
+      </div>
+    </details>
+  
+</div>
+
+    <h2 id="题目描述">
+<a class="anchor" href="#%E9%A2%98%E7%9B%AE%E6%8F%8F%E8%BF%B0" aria-hidden="true"><span class="octicon octicon-link"></span></a>题目描述</h2>
+
+<blockquote>
+  <p>实现一个线程安全的固定容量队列，多个线程可以同时存取队列中的整数，元素遵循先进先出规则。</p>
+
+  <p>需要实现以下接口：</p>
+
+  <ul>
+    <li>
+<code>BoundedBlockingQueue(int capacity)</code>：创建具有指定容量的队列。</li>
+    <li>
+<code>void enqueue(int element)</code>：将元素加入队列。若没有空位，当前线程必须等待队列出现空位后才能入队。</li>
+    <li>
+<code>int dequeue()</code>：删除并返回最早入队的元素。如果当前队列为空，线程需要等到有元素可取。</li>
+    <li>
+<code>int size()</code>：返回队列当前的元素数量。</li>
+  </ul>
+
+  <p>测试中，每个生产者线程只负责入队，每个消费者线程只负责出队；最后再调用 size()。要求自行实现阻塞与同步逻辑，不能直接使用语言提供的有界阻塞队列。</p>
+</blockquote>
+
+<p><strong>示例 1：</strong></p>
+
+<blockquote>
+  <p><strong>输入：</strong> 1 个生产者、1 个消费者，容量为 2。</p>
+
+  <div class="language-text highlighter-shiki">
+<pre class="shiki light-plus" style="background-color:#FFFFFF;color:#000000" tabindex="0"><code><span class="line"><span>["BoundedBlockingQueue","enqueue","dequeue","dequeue","enqueue","enqueue","enqueue","enqueue","dequeue"]</span></span>
+<span class="line"><span>[[2],[1],[],[],[0],[2],[3],[4],[]]</span></span>
+<span class="line"><span></span></span></code></pre>  </div>
+
+  <p><strong>输出：</strong> <code>[1,0,2,2]</code></p>
+
+  <p><strong>解释：</strong> 先存入 1 并取出。队列变空时，再次出队的线程等待，直到 0 入队并被取出。接着存入 2、3，队列满后，入队 4 的线程必须等待。取走 2 后，4 才能入队，最终还剩 3、4 两个元素。</p>
+</blockquote>
+
+<p><strong>示例 2：</strong></p>
+
+<blockquote>
+  <p><strong>输入：</strong> 3 个生产者、4 个消费者，容量为 3。</p>
+
+  <div class="language-text highlighter-shiki">
+<pre class="shiki light-plus" style="background-color:#FFFFFF;color:#000000" tabindex="0"><code><span class="line"><span>["BoundedBlockingQueue","enqueue","enqueue","enqueue","dequeue","dequeue","dequeue","enqueue"]</span></span>
+<span class="line"><span>[[3],[1],[0],[2],[],[],[],[3]]</span></span>
+<span class="line"><span></span></span></code></pre>  </div>
+
+  <p><strong>输出：</strong> <code>[1,0,2,1]</code></p>
+
+  <p><strong>解释：</strong> 这是一种可能的调度顺序，前三个出队结果是 1、0、2，最后加入 3，队列剩下一个元素。由于线程实际执行顺序可能不同，前三个值也可以按其他排列返回。</p>
+</blockquote>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+  <li>生产者和消费者数量各为 1～8。</li>
+  <li>
+<code>1 &lt;= capacity &lt;= 30</code>。</li>
+  <li>
+<code>0 &lt;= element &lt;= 20</code>。</li>
+  <li>入队调用次数不少于出队调用次数，三个操作累计调用不超过 40 次。</li>
+</ul>
+
+<h2 id="题意分析">
+<a class="anchor" href="#%E9%A2%98%E6%84%8F%E5%88%86%E6%9E%90" aria-hidden="true"><span class="octicon octicon-link"></span></a>题意分析</h2>
+
+<p>队列为空时消费者需要等到新元素，队列已满时生产者需要等到空位。多个线程可能同时检查容量，因此检查条件、修改队列和通知等待线程需要作为整体进行同步。读取队列大小也要使用同一套同步规则。</p>
+
+<h2 id="解法一普通队列--锁和条件变量推荐">
+<a class="anchor" href="#%E8%A7%A3%E6%B3%95%E4%B8%80%E6%99%AE%E9%80%9A%E9%98%9F%E5%88%97--%E9%94%81%E5%92%8C%E6%9D%A1%E4%BB%B6%E5%8F%98%E9%87%8F%E6%8E%A8%E8%8D%90" aria-hidden="true"><span class="octicon octicon-link"></span></a>解法一：普通队列 + 锁和条件变量（推荐）</h2>
+
+<p>先用普通队列处理先来先走的顺序。例如容量为 2，队列中已经有 <code>[7,9]</code>，此时想放 5 就得等。有人从队头取走 7 后，才有空位把 5 放到队尾，队列变成 <code>[9,5]</code>。</p>
+
+<p>让所有人用同一把锁保护队列，防止两个人同时占用最后一个空位。队满时，想入队的人如果一直拿着锁等，别人就没法取走元素。条件变量能让等待的人先交出锁，被通知后再重新拿锁。</p>
+
+<p>想放东西就等 <code>notFull</code>，想取东西就等 <code>notEmpty</code>。成功放入一个，就通知一名等着取的人。成功取走一个，就通知一名等着放的人。被通知的人要重新拿到锁才能继续。</p>
+
+<p>假设队列里刚多出一个元素，被叫醒的人还没拿到锁，另一个人先拿到锁把它取走了。可见醒来时仍要重新检查队列。使用 <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/locks/Condition.html">Java Condition</a> 时，即使没有收到通知也可能醒来。因此要循环检查。</p>
+
+<ol>
+  <li>创建一个先进先出的队列，记下容量 <code>capacity</code>。让 <code>notFull</code> 和 <code>notEmpty</code> 这两个条件变量共用一把锁。</li>
+  <li>入队先加锁。队满就循环等待 <code>notFull</code>，有空位就放到队尾，再通知一名等着取元素的人。</li>
+  <li>出队先加锁。队空就循环等待 <code>notEmpty</code>，有元素就取走队头，再通知一名等着放元素的人。</li>
+  <li>查询队列长度时也用同一把锁。用 <code>finally</code> 保证每次操作完成后都解锁。</li>
+</ol>
+
+<div class="language-java highlighter-shiki"><pre class="shiki light-plus" style="background-color:#FFFFFF;color:#000000" tabindex="0"><code><span class="line"><span style="color:#0000FF">class</span><span style="color:#267F99"> BoundedBlockingQueue</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#0000FF">    private</span><span style="color:#0000FF"> final</span><span style="color:#267F99"> Queue</span><span style="color:#000000">&lt;</span><span style="color:#267F99">Integer</span><span style="color:#000000">&gt; </span><span style="color:#001080">queue</span><span style="color:#000000"> = </span><span style="color:#AF00DB">new</span><span style="color:#267F99"> ArrayDeque</span><span style="color:#000000">&lt;&gt;();</span></span>
+<span class="line"><span style="color:#0000FF">    private</span><span style="color:#0000FF"> final</span><span style="color:#267F99"> int</span><span style="color:#001080"> capacity</span><span style="color:#000000">;</span></span>
+<span class="line"><span style="color:#0000FF">    private</span><span style="color:#0000FF"> final</span><span style="color:#267F99"> ReentrantLock</span><span style="color:#001080"> lock</span><span style="color:#000000"> = </span><span style="color:#AF00DB">new</span><span style="color:#795E26"> ReentrantLock</span><span style="color:#000000">();</span></span>
+<span class="line"><span style="color:#0000FF">    private</span><span style="color:#0000FF"> final</span><span style="color:#267F99"> Condition</span><span style="color:#001080"> notFull</span><span style="color:#000000"> = </span><span style="color:#001080">lock</span><span style="color:#000000">.</span><span style="color:#795E26">newCondition</span><span style="color:#000000">();</span></span>
+<span class="line"><span style="color:#0000FF">    private</span><span style="color:#0000FF"> final</span><span style="color:#267F99"> Condition</span><span style="color:#001080"> notEmpty</span><span style="color:#000000"> = </span><span style="color:#001080">lock</span><span style="color:#000000">.</span><span style="color:#795E26">newCondition</span><span style="color:#000000">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">    public</span><span style="color:#795E26"> BoundedBlockingQueue</span><span style="color:#000000">(</span><span style="color:#267F99">int</span><span style="color:#001080"> capacity</span><span style="color:#000000">) {</span></span>
+<span class="line"><span style="color:#0000FF">        this</span><span style="color:#000000">.</span><span style="color:#001080">capacity</span><span style="color:#000000"> = capacity;</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">    public</span><span style="color:#267F99"> void</span><span style="color:#795E26"> enqueue</span><span style="color:#000000">(</span><span style="color:#267F99">int</span><span style="color:#001080"> element</span><span style="color:#000000">) </span><span style="color:#0000FF">throws</span><span style="color:#267F99"> InterruptedException</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#001080">        lock</span><span style="color:#000000">.</span><span style="color:#795E26">lock</span><span style="color:#000000">();</span></span>
+<span class="line"><span style="color:#AF00DB">        try</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#008000">            // 重新拿到锁时，空位可能已经被其他线程占用。</span></span>
+<span class="line"><span style="color:#AF00DB">            while</span><span style="color:#000000"> (</span><span style="color:#001080">queue</span><span style="color:#000000">.</span><span style="color:#795E26">size</span><span style="color:#000000">() == capacity) {</span></span>
+<span class="line"><span style="color:#001080">                notFull</span><span style="color:#000000">.</span><span style="color:#795E26">await</span><span style="color:#000000">();</span></span>
+<span class="line"><span style="color:#000000">            }</span></span>
+<span class="line"><span style="color:#001080">            queue</span><span style="color:#000000">.</span><span style="color:#795E26">offer</span><span style="color:#000000">(element);</span></span>
+<span class="line"><span style="color:#001080">            notEmpty</span><span style="color:#000000">.</span><span style="color:#795E26">signal</span><span style="color:#000000">();</span></span>
+<span class="line"><span style="color:#000000">        } </span><span style="color:#AF00DB">finally</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#001080">            lock</span><span style="color:#000000">.</span><span style="color:#795E26">unlock</span><span style="color:#000000">();</span></span>
+<span class="line"><span style="color:#000000">        }</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">    public</span><span style="color:#267F99"> int</span><span style="color:#795E26"> dequeue</span><span style="color:#000000">() </span><span style="color:#0000FF">throws</span><span style="color:#267F99"> InterruptedException</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#001080">        lock</span><span style="color:#000000">.</span><span style="color:#795E26">lock</span><span style="color:#000000">();</span></span>
+<span class="line"><span style="color:#AF00DB">        try</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#AF00DB">            while</span><span style="color:#000000"> (</span><span style="color:#001080">queue</span><span style="color:#000000">.</span><span style="color:#795E26">isEmpty</span><span style="color:#000000">()) {</span></span>
+<span class="line"><span style="color:#001080">                notEmpty</span><span style="color:#000000">.</span><span style="color:#795E26">await</span><span style="color:#000000">();</span></span>
+<span class="line"><span style="color:#000000">            }</span></span>
+<span class="line"><span style="color:#008000">            // 取走队头后才有空位，可以唤醒一名等待入队的线程。</span></span>
+<span class="line"><span style="color:#267F99">            int</span><span style="color:#001080"> ans</span><span style="color:#000000"> = </span><span style="color:#001080">queue</span><span style="color:#000000">.</span><span style="color:#795E26">poll</span><span style="color:#000000">();</span></span>
+<span class="line"><span style="color:#001080">            notFull</span><span style="color:#000000">.</span><span style="color:#795E26">signal</span><span style="color:#000000">();</span></span>
+<span class="line"><span style="color:#AF00DB">            return</span><span style="color:#000000"> ans;</span></span>
+<span class="line"><span style="color:#000000">        } </span><span style="color:#AF00DB">finally</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#001080">            lock</span><span style="color:#000000">.</span><span style="color:#795E26">unlock</span><span style="color:#000000">();</span></span>
+<span class="line"><span style="color:#000000">        }</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">    public</span><span style="color:#267F99"> int</span><span style="color:#795E26"> size</span><span style="color:#000000">() {</span></span>
+<span class="line"><span style="color:#001080">        lock</span><span style="color:#000000">.</span><span style="color:#795E26">lock</span><span style="color:#000000">();</span></span>
+<span class="line"><span style="color:#AF00DB">        try</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#AF00DB">            return</span><span style="color:#001080"> queue</span><span style="color:#000000">.</span><span style="color:#795E26">size</span><span style="color:#000000">();</span></span>
+<span class="line"><span style="color:#000000">        } </span><span style="color:#AF00DB">finally</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#001080">            lock</span><span style="color:#000000">.</span><span style="color:#795E26">unlock</span><span style="color:#000000">();</span></span>
+<span class="line"><span style="color:#000000">        }</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"><span style="color:#000000">}</span></span>
+<span class="line"></span></code></pre></div>
+
+<blockquote>
+  <p>队满等 <code>notFull</code>、队空等 <code>notEmpty</code>，放入元素后通知消费者，取出元素后通知生产者，不要通知反；<code>await()</code> 必须放在 <code>while</code> 中防止条件被其他线程改变。</p>
+</blockquote>
+
+<h2 id="解法二synchronized--wait--notifyall">
+<a class="anchor" href="#%E8%A7%A3%E6%B3%95%E4%BA%8Csynchronized--wait--notifyall" aria-hidden="true"><span class="octicon octicon-link"></span></a>解法二：synchronized + wait / notifyAll</h2>
+
+<p>用队列本身的长度判断能否操作。生产者等空位，消费者等元素，两类线程都在同一个阻塞队列实例的监视器上等待。这里三个方法都用 <code>synchronized</code>，锁住的是同一个 <code>BoundedBlockingQueue</code> 实例。</p>
+
+<p>以容量 1 为例，两个消费者都在等。生产者放入一个元素并调用 <code>notifyAll()</code>，第一个拿到锁的消费者取走它。第二个拿到锁时队列又空了，所以必须用 <code>while</code> 重新判断。若只用 <code>if</code>，它就会从空队列取数。</p>
+
+<p>入队后可能有消费者可以继续，出队后可能有生产者可以继续。两类线程共用一个等待集合，<code>notify()</code> 可能选中条件仍不满足的线程，因此两处都使用 <code>notifyAll()</code>。</p>
+
+<div class="language-java highlighter-shiki"><pre class="shiki light-plus" style="background-color:#FFFFFF;color:#000000" tabindex="0"><code><span class="line"><span style="color:#0000FF">class</span><span style="color:#267F99"> BoundedBlockingQueue</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#0000FF">    private</span><span style="color:#0000FF"> final</span><span style="color:#267F99"> Queue</span><span style="color:#000000">&lt;</span><span style="color:#267F99">Integer</span><span style="color:#000000">&gt; </span><span style="color:#001080">queue</span><span style="color:#000000"> = </span><span style="color:#AF00DB">new</span><span style="color:#267F99"> ArrayDeque</span><span style="color:#000000">&lt;&gt;();</span></span>
+<span class="line"><span style="color:#0000FF">    private</span><span style="color:#0000FF"> final</span><span style="color:#267F99"> int</span><span style="color:#001080"> capacity</span><span style="color:#000000">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">    public</span><span style="color:#795E26"> BoundedBlockingQueue</span><span style="color:#000000">(</span><span style="color:#267F99">int</span><span style="color:#001080"> capacity</span><span style="color:#000000">) {</span></span>
+<span class="line"><span style="color:#0000FF">        this</span><span style="color:#000000">.</span><span style="color:#001080">capacity</span><span style="color:#000000"> = capacity;</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">    public</span><span style="color:#0000FF"> synchronized</span><span style="color:#267F99"> void</span><span style="color:#795E26"> enqueue</span><span style="color:#000000">(</span><span style="color:#267F99">int</span><span style="color:#001080"> element</span><span style="color:#000000">) </span><span style="color:#0000FF">throws</span><span style="color:#267F99"> InterruptedException</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#AF00DB">        while</span><span style="color:#000000"> (</span><span style="color:#001080">queue</span><span style="color:#000000">.</span><span style="color:#795E26">size</span><span style="color:#000000">() == capacity) {</span></span>
+<span class="line"><span style="color:#795E26">            wait</span><span style="color:#000000">();</span></span>
+<span class="line"><span style="color:#000000">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#001080">        queue</span><span style="color:#000000">.</span><span style="color:#795E26">offer</span><span style="color:#000000">(element);</span></span>
+<span class="line"><span style="color:#795E26">        notifyAll</span><span style="color:#000000">();</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">    public</span><span style="color:#0000FF"> synchronized</span><span style="color:#267F99"> int</span><span style="color:#795E26"> dequeue</span><span style="color:#000000">() </span><span style="color:#0000FF">throws</span><span style="color:#267F99"> InterruptedException</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#AF00DB">        while</span><span style="color:#000000"> (</span><span style="color:#001080">queue</span><span style="color:#000000">.</span><span style="color:#795E26">isEmpty</span><span style="color:#000000">()) {</span></span>
+<span class="line"><span style="color:#795E26">            wait</span><span style="color:#000000">();</span></span>
+<span class="line"><span style="color:#000000">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#267F99">        int</span><span style="color:#001080"> ans</span><span style="color:#000000"> = </span><span style="color:#001080">queue</span><span style="color:#000000">.</span><span style="color:#795E26">remove</span><span style="color:#000000">();</span></span>
+<span class="line"><span style="color:#795E26">        notifyAll</span><span style="color:#000000">();</span></span>
+<span class="line"><span style="color:#AF00DB">        return</span><span style="color:#000000"> ans;</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">    public</span><span style="color:#0000FF"> synchronized</span><span style="color:#267F99"> int</span><span style="color:#795E26"> size</span><span style="color:#000000">() {</span></span>
+<span class="line"><span style="color:#AF00DB">        return</span><span style="color:#001080"> queue</span><span style="color:#000000">.</span><span style="color:#795E26">size</span><span style="color:#000000">();</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"><span style="color:#000000">}</span></span>
+<span class="line"></span></code></pre></div>
+
+<blockquote>
+  <p>生产者和消费者共用同一个等待集合时用 <code>notifyAll()</code>，<code>notify()</code> 可能叫醒同类线程导致真正的等待者一直睡着；<code>wait()</code> 同样要放在 <code>while</code> 中。</p>
+</blockquote>
+
+<h2 id="解法对比">
+<a class="anchor" href="#%E8%A7%A3%E6%B3%95%E5%AF%B9%E6%AF%94" aria-hidden="true"><span class="octicon octicon-link"></span></a>解法对比</h2>
+
+<p>手写时，内置锁的写法更短。追问怎样减少无效唤醒时，可以用第一种写法的两个 <code>Condition</code>，入队只通知等待元素的消费者，出队只通知等待空位的生产者。两种写法都要在同一把锁下检查条件、修改队列和读取长度。</p>
+
+<p>队列暂时为空时，消费者无法判断后面还有没有数据。若业务需要让消费者结束，可以先等所有生产者完成，再由主线程为每个消费者放入一条结束标记。消费者读到标记就退出。标记必须和正常数据区分开，且要排在所有数据之后。</p>
+
+<h2 id="相似题目">
+<a class="anchor" href="#%E7%9B%B8%E4%BC%BC%E9%A2%98%E7%9B%AE" aria-hidden="true"><span class="octicon octicon-link"></span></a>相似题目</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>题目链接</th>
+      <th>难度</th>
+      <th>考察内容</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+<a href="/blog/2027/74219358">补充题 L 134. 手写阻塞队列（手写生产者消费者模型）</a> <strong>（同类题）</strong>
+</td>
+      <td>中等</td>
+      <td>有界队列的阻塞与唤醒</td>
+    </tr>
+  </tbody>
+</table>
+
+    
+
+<footer class="post-nav-footer">
+  <nav class="post-navigation" aria-label="相邻文章">
+    <a
+      class="post-navigation-link post-navigation-prev"
+      href="/blog/2026/41764540" 
+      rel="prev"
+    >
+      <span class="post-navigation-label">
+        <i class="theme-icon theme_arrow-left" aria-hidden="true"></i>上一题
+      </span>
+      <span class="post-navigation-title">LeetCode 1566. 重复至少 K 次且长度为 M 的模式</span>
+    </a>
+    <a
+      class="post-navigation-link post-navigation-next"
+      href="/blog/2026/54464702" 
+      rel="next"
+    >
+      <span class="post-navigation-label">
+        下一题<i class="theme-icon theme_arrow-right" aria-hidden="true"></i>
+      </span>
+      <span class="post-navigation-title">LeetCode 659. 分割数组为连续子序列</span>
+    </a>
+  </nav>
+</footer>
+
+    <section class="post-copyright" aria-labelledby="post-copyright-title">
+  <div class="post-copyright-title" id="post-copyright-title">转载与许可</div>
+  <div class="post-copyright-details">
+    <div class="post-copyright-author">
+      <strong class="post-copyright-meta">作者</strong>
+      <span class="post-copyright-content">
+        <a href="/blog/" rel="author">HGNULB</a>
+      </span>
+    </div>
+    <div class="post-copyright-type">
+      <strong class="post-copyright-meta">链接</strong>
+      <span class="post-copyright-content">
+        <a href="https://hgnulb.github.io/blog/2026/11043513">
+          https://hgnulb.github.io/blog/2026/11043513
+        </a>
+      </span>
+    </div>
+    <div class="post-copyright-notice">
+      <strong class="post-copyright-meta">许可</strong>
+      <span class="post-copyright-content">
+        本博客所有文章除特别声明外，均采用
+        <a
+          href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans"
+          rel="license noopener noreferrer"
+          target="_blank"
+        >CC BY-NC-SA 4.0</a>
+        许可协议，转载请注明出处！
+      </span>
+    </div>
+  </div>
+</section>
+
+  </div>
+</article>
+
+    </div>
+    
+
+
+  <aside class="sidebar sidebar-toc-panel" aria-label="文章目录侧栏">
+    <div class="sidebar-content">
+      <button
+        class="sidebar-collapse-toggle"
+        type="button"
+        aria-label="收起文章目录"
+        title="收起文章目录"
+        aria-controls="sidebar-toc-content"
+        aria-expanded="true"
+        data-sidebar-toc-toggle
+      >
+        <i class="theme-icon theme_caret-down theme-icon-16" aria-hidden="true"></i>
+      </button>
+      
+  
+  
+  
+    <div class="sidebar-toc" id="sidebar-toc-content">
+      <div class="sidebar-toc-title">
+        <i class="theme-icon theme_book-open theme-icon-16 theme-icon-body" aria-hidden="true"></i>
+        <span>文章目录</span>
+      </div>
+      <nav id="sidebar-table-of-contents" aria-label="文章目录"><ol id="markdown-toc" class="markdown-toc">
+<li class="markdown-toc-entry markdown-toc-h2"><a href="#题目描述">题目描述</a></li>
+<li class="markdown-toc-entry markdown-toc-h2"><a href="#题意分析">题意分析</a></li>
+<li class="markdown-toc-entry markdown-toc-h2"><a href="#解法一普通队列--锁和条件变量推荐">解法一：普通队列 + 锁和条件变量（推荐）</a></li>
+<li class="markdown-toc-entry markdown-toc-h2"><a href="#解法二synchronized--wait--notifyall">解法二：synchronized + wait / notifyAll</a></li>
+<li class="markdown-toc-entry markdown-toc-h2"><a href="#解法对比">解法对比</a></li>
+<li class="markdown-toc-entry markdown-toc-h2"><a href="#相似题目">相似题目</a></li>
+</ol></nav>
+    </div>
+  
+
+    </div>
+  </aside>
+
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p class="copyright">
+      Copyright ©2017-2027
+      <a href="/blog/">走在修行的大街上</a>
+      All rights reserved
+    </p>
+    <p id="sitetime" class="site-time" data-created="2017-12-26"></p>
+    
+      <div class="footer-stats" data-busuanzi>
+        
+        <p id="busuanzi_container_page_pv">
+          本文阅读量<span id="busuanzi_value_page_pv"></span>次
+        </p>
+        
+        
+        <p id="busuanzi_container_site_pv">
+          本站访问量<span id="busuanzi_value_site_pv"></span>次
+        </p>
+        
+        
+        <p id="busuanzi_container_site_uv">
+          本站访客数<span id="busuanzi_value_site_uv"></span>人
+        </p>
+      </div>
+    
+  </div>
+  <button
+    class="back-to-top"
+    type="button"
+    aria-label="回到顶部"
+    title="返回顶部"
+  >
+    <i class="emoji xhs_emoji_xhs_29" aria-hidden="true"></i>
+  </button>
+</footer>
+
+</div>
+
+
+<script type="module" src="/blog/assets/js/blog.bundle.min.js?v=3698a04ff09a"></script>
+
+
+  </body>
+</html>

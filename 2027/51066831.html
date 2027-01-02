@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    
+    
+    <title>补充题 L 133. 手写线程安全的单例模式 | 走在修行的大街上</title>
+    <meta charset="utf-8" />
+<meta content="width=device-width, initial-scale=1" name="viewport" />
+<meta content="#fdfdf7" name="theme-color" />
+<meta
+  content="HGNULB,多线程"
+  name="keywords"
+/>
+
+<!-- Begin Jekyll SEO tag v2.9.0 -->
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="补充题 L 133. 手写线程安全的单例模式" />
+<meta name="author" content="HGNULB" />
+<meta property="og:locale" content="zh_CN" />
+<meta name="description" content="题目描述" />
+<meta name="twitter:description" property="og:description" content="题目描述" />
+<link rel="canonical" href="https://hgnulb.github.io/blog/2027/51066831" />
+<meta property="og:url" content="https://hgnulb.github.io/blog/2027/51066831" />
+<meta property="og:site_name" content="走在修行的大街上" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2027-01-01T13:30:00+08:00" />
+<meta property="article:modified_time" content="2027-01-01T13:30:00+08:00" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="补充题 L 133. 手写线程安全的单例模式" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"HGNULB"},"dateModified":"2027-01-01T13:30:00+08:00","datePublished":"2027-01-01T13:30:00+08:00","description":"题目描述","headline":"补充题 L 133. 手写线程安全的单例模式","mainEntityOfPage":{"@type":"WebPage","@id":"https://hgnulb.github.io/blog/2027/51066831"},"url":"https://hgnulb.github.io/blog/2027/51066831"}</script>
+<!-- End Jekyll SEO tag -->
+
+<link href="/blog/assets/images/theme/profile.jpg?v=04ad95c24d11" rel="icon" type="image/jpeg" />
+
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link
+  rel="preload"
+  href="https://cdn.jsdelivr.net/gh/hgnulb/blog@gh-pages/assets/libs/fonts/anthropic/AnthropicSerifVariable-Text.woff2"
+  as="font"
+  type="font/woff2"
+  crossorigin
+/>
+<link href="/blog/assets/libs/modern-normalize.css" rel="stylesheet" />
+<link href="/blog/assets/css/blog.css?v=dd8a4877be05" rel="stylesheet" type="text/css" />
+<meta
+  name="site-config"
+  content="[]"
+  data-asset-prefix="https://cdn.jsdelivr.net/gh/hgnulb/blog@gh-pages"
+  data-search-url="/blog/posts.json"
+  data-search-not-found="抱歉，没有找到相关内容"
+/>
+
+  </head>
+  
+  
+  <body class="has-sidebar-toc">
+    <a class="skip-link" href="#main-content">跳到正文</a>
+<div
+  class="search-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-label="搜索文章"
+  aria-hidden="true"
+  inert
+>
+  <div class="search-modal-content" role="document">
+    <div class="search-control">
+      <label class="sr-only" for="search-input">搜索标题、标签、分类…</label>
+      <i
+        class="theme-icon theme_magnifying-glass search-leading-icon theme-icon-16 theme-icon-muted"
+        aria-hidden="true"
+      ></i>
+      <input
+        id="search-input"
+        aria-controls="results-container"
+        aria-describedby="search-status"
+        autocomplete="off"
+        autocapitalize="none"
+        data-1p-ignore="true"
+        data-bwignore="true"
+        data-form-type="other"
+        data-lpignore="true"
+        enterkeyhint="search"
+        inputmode="search"
+        name="site-search"
+        placeholder="搜索标题、标签、分类…"
+        role="searchbox"
+        spellcheck="false"
+        tabindex="-1"
+        type="search"
+      />
+      <button class="btn-close" type="button" aria-label="关闭搜索">
+        <i class="theme-icon theme_x" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="search-results">
+      <p class="search-status sr-only" id="search-status" aria-live="polite" aria-atomic="true"></p>
+      <ul id="results-container" aria-label="搜索结果"></ul>
+    </div>
+  </div>
+</div>
+
+<div id="page">
+  
+
+
+
+
+<header class="site-header">
+  <nav class="nav-global">
+    <div class="logo">
+      <button
+        class="btn-menu"
+        type="button"
+        aria-label="打开菜单"
+        aria-expanded="false"
+        aria-controls="mobile-menu-panel"
+      >
+        <i class="theme-icon theme_list" aria-hidden="true"></i>
+      </button>
+      <a
+        class="logo-link"
+        href="/blog/"
+        title="笔记共 41 篇"
+        aria-label="走在修行的大街上 博客首页"
+      >
+        <img
+          class="site-avatar"
+          src="/blog/assets/images/theme/profile.jpg"
+          alt=""
+          width="36"
+          height="36"
+        />
+        <span
+          class="site-greeting"
+          data-site-greeting
+          data-blog-name="走在修行的大街上"
+        >
+          <noscript>走在修行的大街上</noscript>
+        </span>
+        <script>
+  ;(function initSiteGreeting() {
+    const greeting = document.querySelector('[data-site-greeting]')
+    if (!greeting) return
+
+    const periods = [
+      [5, '夜深了'],
+      [9, '早上好', '早安'],
+      [11, '上午好'],
+      [14, '中午好'],
+      [18, '下午好'],
+      [23, '晚上好'],
+      [24, '夜深了'],
+    ]
+    const weekdays = { 0: '周末愉快', 4: '周四愉快', 5: '周五快乐', 6: '周末愉快' }
+    const key = 'blog:greeting'
+    let timer
+
+    function choose(options, until) {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(key))
+        if (saved?.until === until && options.includes(saved.text)) return saved.text
+
+        const text = options[Math.floor(Math.random() * options.length)]
+        sessionStorage.setItem(key, JSON.stringify({ until, text }))
+        return text
+      } catch {
+        return options[0]
+      }
+    }
+
+    function update() {
+      const now = new Date()
+      const hour = now.getHours()
+      const [endHour, ...options] = periods.find(([end]) => hour < end)
+      const day = now.getDay()
+      const special = day === 5 && hour >= 18 ? '周末愉快' : weekdays[day]
+      if (special && hour >= 5 && hour < 23) options.push(special)
+      options.push('欢迎回来')
+
+      const until = new Date(now).setHours(endHour, 0, 0, 0)
+      greeting.textContent = `${choose(options, until)}，${greeting.dataset.blogName}`
+      clearTimeout(timer)
+      timer = setTimeout(update, until - now.getTime())
+    }
+
+    update()
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) update()
+    })
+  })()
+</script>
+
+      </a>
+      <button
+        class="btn-search"
+        type="button"
+        aria-label="搜索"
+      >
+        <i class="theme-icon theme_magnifying-glass" aria-hidden="true"></i>
+      </button>
+    </div>
+    <ul>
+      
+        
+        
+        
+        
+        <li>
+          <a
+            class="nav-link"
+            href="/blog/"
+            title="笔记共 41 篇"
+          >
+            <i class="theme-icon theme_books-outline" aria-hidden="true"></i>
+            <span>笔记</span>
+          </a>
+        </li>
+      
+        
+        
+        
+        
+        <li>
+          <a
+            class="nav-link is-active"
+            href="/blog/problems/" aria-current="page"
+            title="题库共 1583 篇题解"
+          >
+            <i class="theme-icon theme_code" aria-hidden="true"></i>
+            <span>题库</span>
+          </a>
+        </li>
+      
+        
+        
+        
+        
+        <li>
+          <a
+            class="nav-link"
+            href="/blog/categories/"
+            title="分类数 140"
+          >
+            <i class="theme-icon theme_folder-simple" aria-hidden="true"></i>
+            <span>分类</span>
+          </a>
+        </li>
+      
+        
+        
+        
+        
+        <li>
+          <a
+            class="nav-link"
+            href="/blog/tags/"
+            title="标签数 90"
+          >
+            <i class="theme-icon theme_bookmark-simple" aria-hidden="true"></i>
+            <span>标签</span>
+          </a>
+        </li>
+      
+        
+        
+        
+        
+        <li>
+          <a
+            class="nav-link"
+            href="/blog/archives/"
+            title="归档月数 82"
+          >
+            <i class="theme-icon theme_archive" aria-hidden="true"></i>
+            <span>归档</span>
+          </a>
+        </li>
+      
+      <li class="nav-search-item">
+        <button
+          class="btn-search nav-search nav-link nav-search-trigger"
+          type="button"
+          aria-label="搜索文章"
+          title="搜索文章（⌘K）"
+        >
+          <i class="theme-icon theme_magnifying-glass theme-icon-16" aria-hidden="true"></i>
+          <span class="nav-search-label">搜索...</span>
+          <kbd class="nav-search-shortcut" aria-label="Command + K">
+            <i class="theme-icon theme_command theme-icon-14" aria-hidden="true"></i>
+            <i class="theme-icon theme_letter-k theme-icon-14" aria-hidden="true"></i>
+          </kbd>
+        </button>
+      </li>
+      <li>
+        <a
+          class="nav-link nav-icon-link"
+          href="https://github.com/hgnulb"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="GitHub（新窗口打开）"
+          title="GitHub"
+        >
+          <i class="theme-icon theme_github theme-icon-28" aria-hidden="true"></i>
+        </a>
+      </li>
+    </ul>
+    <button
+      class="mobile-menu-backdrop"
+      type="button"
+      aria-label="关闭菜单"
+      tabindex="-1"
+      data-mobile-menu-backdrop
+    ></button>
+    <div
+      class="mobile-menu-panel"
+      id="mobile-menu-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="mobile-menu-title"
+      aria-hidden="true"
+      tabindex="-1"
+      inert
+    >
+      <section class="mobile-menu-profile" aria-labelledby="mobile-menu-title">
+        <a
+          class="mobile-menu-profile-home"
+          href="/blog/"
+          aria-label="返回博客首页"
+        >
+          <img
+            class="mobile-menu-profile-avatar"
+            src="/blog/assets/images/theme/profile.jpg"
+            alt=""
+            width="56"
+            height="56"
+          />
+        </a>
+        <div class="mobile-menu-identity">
+          <p class="mobile-menu-title" id="mobile-menu-title">走在修行的大街上</p>
+          <p class="mobile-menu-handle">@hgnulb</p>
+          <p class="mobile-menu-signature">选择比努力更重要，观念比选择更重要。</p>
+        </div>
+        <dl class="mobile-menu-stats" aria-label="博客统计">
+          <div>
+            <dt>笔记</dt>
+            <dd>
+              <a
+                href="/blog/"
+                aria-label="查看 41 篇笔记"
+              >41</a>
+            </dd>
+          </div>
+          <div>
+            <dt>题库</dt>
+            <dd>
+              <a
+                href="/blog/problems/"
+                aria-label="查看题库 1583 篇题解"
+              >1583</a>
+            </dd>
+          </div>
+          <div>
+            <dt>分类</dt>
+            <dd>
+              <a
+                href="/blog/categories/"
+                aria-label="查看 140 个分类"
+              >140</a>
+            </dd>
+          </div>
+          <div>
+            <dt>标签</dt>
+            <dd>
+              <a
+                href="/blog/tags/"
+                aria-label="查看 90 个标签"
+              >90</a>
+            </dd>
+          </div>
+          <div>
+            <dt>归档</dt>
+            <dd>
+              <a
+                href="/blog/archives/"
+                aria-label="查看 82 个月的归档"
+              >82</a>
+            </dd>
+          </div>
+        </dl>
+      </section>
+      <nav class="mobile-menu-links" aria-label="移动端导航">
+        <ul>
+          
+            
+            
+            <li>
+              <a
+                class="nav-link"
+                href="/blog/"
+              >
+                
+                  <i class="theme-icon theme_books-outline" aria-hidden="true"></i>
+                
+                <span class="mobile-menu-link-label">笔记</span>
+              </a>
+            </li>
+          
+            
+            
+            <li>
+              <a
+                class="nav-link is-active"
+                href="/blog/problems/" aria-current="page"
+              >
+                
+                  <i class="theme-icon theme_code" aria-hidden="true"></i>
+                
+                <span class="mobile-menu-link-label">题库</span>
+              </a>
+            </li>
+          
+            
+            
+            <li>
+              <a
+                class="nav-link"
+                href="/blog/categories/"
+              >
+                
+                  <i class="theme-icon theme_folder-simple" aria-hidden="true"></i>
+                
+                <span class="mobile-menu-link-label">分类</span>
+              </a>
+            </li>
+          
+            
+            
+            <li>
+              <a
+                class="nav-link"
+                href="/blog/tags/"
+              >
+                
+                  <i class="theme-icon theme_bookmark-simple" aria-hidden="true"></i>
+                
+                <span class="mobile-menu-link-label">标签</span>
+              </a>
+            </li>
+          
+            
+            
+            <li>
+              <a
+                class="nav-link"
+                href="/blog/archives/"
+              >
+                
+                  <i class="theme-icon theme_archive" aria-hidden="true"></i>
+                
+                <span class="mobile-menu-link-label">归档</span>
+              </a>
+            </li>
+          
+          <li>
+            <a
+              class="nav-link"
+              href="https://github.com/hgnulb"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub（新窗口打开）"
+            >
+              <i class="theme-icon theme_github" aria-hidden="true"></i>
+              <span class="mobile-menu-link-label">GitHub</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <button class="mobile-menu-close sr-only" type="button" data-mobile-menu-close>
+        关闭导航菜单
+      </button>
+    </div>
+  </nav>
+</header>
+
+  <main class="body" id="main-content" tabindex="-1">
+    <div class="main-content">
+      
+
+
+<article
+  class="article-body layout-article"
+  data-blockquote-color=""
+>
+  <div class="article-inner">
+    <header class="page-header">
+      <h1 class="entry-title" data-title="补充题 L 133. 手写线程安全的单例模式">
+        
+        
+          补充题 L 133. 手写线程安全的单例模式
+        
+      </h1>
+    </header>
+    <div class="meta">
+  <section class="post-date-publish" aria-label="文章发布信息">
+    <span class="post-meta-pill post-meta-published">
+      <i class="theme-icon theme_calendar-blank theme-icon-16 theme-icon-muted" aria-hidden="true"></i>
+      <time
+        class="date-pub updated"
+        title="2027-01-01 13:30:00"
+        datetime="2027-01-01T13:30:00+08:00"
+      >
+        2027-01-01
+      </time>
+    </span>
+    <span class="post-meta-pill post-meta-author">
+      <i class="theme-icon theme_user theme-icon-16 theme-icon-muted" aria-hidden="true"></i>
+      <a class="author" href="/blog/" rel="author">
+        HGNULB
+      </a>
+    </span>
+    
+  
+  
+  
+  
+    <span
+      class="post-meta-pill post-meta-reading-time"
+      title="正文 960 字 · 英文 36 词 · 代码 60 行"
+      aria-label="预计阅读时间约 8 分钟，正文 960 字 · 英文 36 词 · 代码 60 行"
+    >
+      <i class="theme-icon theme_clock-countdown theme-icon-16 theme-icon-muted" aria-hidden="true"></i>
+      <span>约 8 分钟</span>
+    </span>
+  
+
+
+    
+      
+        <span class="post-meta-problem">
+          
+            <span class="post-meta-pill post-meta-difficulty">
+              <i
+    class="emoji difficulty-icon xhs_emoji_xhs_25"
+    role="img"
+    aria-label="难度：中等"
+    title="中等"
+  ></i><span aria-hidden="true">中等</span>
+            </span>
+          
+          
+        </span>
+      
+    
+  </section>
+  
+    <details class="post-meta-details">
+      <summary class="post-meta-details-summary">
+        <span class="post-meta-details-heading">
+          <span>文章信息</span>
+          <span class="post-meta-details-count">
+            5 个分类
+            
+              <span aria-hidden="true"> · </span>
+            
+            1 个标签
+          </span>
+        </span>
+        <i
+          class="theme-icon theme_caret-down post-meta-details-chevron theme-icon-12 theme-icon-muted"
+          aria-hidden="true"
+        ></i>
+      </summary>
+      <div class="post-meta-details-content">
+        
+          
+
+
+
+
+
+          
+          
+            <div class="post-list-linear">
+              <div class="post-list-head">分类</div>
+              <div class="post-meta-badges">
+                
+  
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/4633876247/" title="补充题">
+    <span class="category-icon-label">补充题</span>
+
+  </a>
+
+  
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/7212274093/" title="中等">
+    <span class="category-icon-label"><i class="emoji xhs_emoji_xhs_25" aria-hidden="true"></i>中等</span>
+
+  </a>
+
+  
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/7437809238/" title="未解决">
+    <span class="category-icon-label"><i class="emoji lark_emoji_crossmark" aria-hidden="true"></i>未解决</span>
+
+  </a>
+
+  
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/9045593873/" title="题目分类">
+    <span class="category-icon-label"><i class="emoji lark_emoji_done" role="img" aria-label="lark_emoji_done"></i></span>
+
+  </a>
+
+  
+  
+
+  
+  
+
+  <a class="post-meta-badge" href="/blog/categories/2473558159/" title="多线程题">
+    <span class="category-icon-label">多线程题</span>
+
+  </a>
+
+
+              </div>
+            </div>
+          
+        
+        
+          
+
+
+
+
+
+          <div class="post-list-tag post-list-linear">
+            <div class="post-list-head">标签</div>
+            <div class="post-meta-badges">
+              
+  
+  
+  <a class="post-meta-badge" href="/blog/tags/4625220551/" title="多线程">
+    多线程
+  </a>
+
+
+            </div>
+          </div>
+        
+      </div>
+    </details>
+  
+</div>
+
+    <h2 id="题目描述">
+<a class="anchor" href="#%E9%A2%98%E7%9B%AE%E6%8F%8F%E8%BF%B0" aria-hidden="true"><span class="octicon octicon-link"></span></a>题目描述</h2>
+
+<blockquote>
+  <p>实现一个线程安全的单例模式，保证一个类在程序运行期间只有一个实例，并提供一个全局访问方法。</p>
+</blockquote>
+
+<h2 id="题意分析">
+<a class="anchor" href="#%E9%A2%98%E6%84%8F%E5%88%86%E6%9E%90" aria-hidden="true"><span class="octicon octicon-link"></span></a>题意分析</h2>
+
+<p>构造方法需要私有化，类内部保存唯一实例，再通过静态方法提供全局访问入口。多线程下需要保证首次初始化只发生一次，同时确保其他线程获取到的实例已经完成初始化。</p>
+
+<h2 id="解法一双重检查锁推荐">
+<a class="anchor" href="#%E8%A7%A3%E6%B3%95%E4%B8%80%E5%8F%8C%E9%87%8D%E6%A3%80%E6%9F%A5%E9%94%81%E6%8E%A8%E8%8D%90" aria-hidden="true"><span class="octicon octicon-link"></span></a>解法一：双重检查锁（推荐）</h2>
+
+<p>第一次检查 <code>instance == null</code> 时先不加锁，实例已经创建就可以直接返回，避免每次调用都加锁。只有发现实例还没创建时才进入同步块，在同步块内再次检查，防止多个线程先后拿到锁时重复创建。</p>
+
+<p><code>instance</code> 必须使用 <code>volatile</code> 修饰。<code>new Singleton()</code> 包含分配内存、执行构造方法、把引用赋值给 <code>instance</code> 三个步骤，可能发生指令重排序。没有 <code>volatile</code> 时，另一个线程可能看到已经赋值但对象还没有初始化完成的引用。</p>
+
+<div class="language-java highlighter-shiki"><pre class="shiki light-plus" style="background-color:#FFFFFF;color:#000000" tabindex="0"><code><span class="line"><span style="color:#0000FF">class</span><span style="color:#267F99"> Singleton</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#0000FF">    private</span><span style="color:#0000FF"> static</span><span style="color:#0000FF"> volatile</span><span style="color:#267F99"> Singleton</span><span style="color:#001080"> instance</span><span style="color:#000000">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">    private</span><span style="color:#795E26"> Singleton</span><span style="color:#000000">() {</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">    public</span><span style="color:#0000FF"> static</span><span style="color:#267F99"> Singleton</span><span style="color:#795E26"> getInstance</span><span style="color:#000000">() {</span></span>
+<span class="line"><span style="color:#AF00DB">        if</span><span style="color:#000000"> (instance == </span><span style="color:#0000FF">null</span><span style="color:#000000">) {</span></span>
+<span class="line"><span style="color:#0000FF">            synchronized</span><span style="color:#000000"> (</span><span style="color:#001080">Singleton</span><span style="color:#000000">.</span><span style="color:#001080">class</span><span style="color:#000000">) {</span></span>
+<span class="line"><span style="color:#AF00DB">                if</span><span style="color:#000000"> (instance == </span><span style="color:#0000FF">null</span><span style="color:#000000">) {</span></span>
+<span class="line"><span style="color:#000000">                    instance = </span><span style="color:#AF00DB">new</span><span style="color:#795E26"> Singleton</span><span style="color:#000000">();</span></span>
+<span class="line"><span style="color:#000000">                }</span></span>
+<span class="line"><span style="color:#000000">            }</span></span>
+<span class="line"><span style="color:#000000">        }</span></span>
+<span class="line"><span style="color:#AF00DB">        return</span><span style="color:#000000"> instance;</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"><span style="color:#000000">}</span></span>
+<span class="line"></span></code></pre></div>
+
+<blockquote>
+  <p><code>instance</code> 的 <code>volatile</code> 不能省略，否则双重检查锁可能返回未初始化完成的对象；第二次 <code>if (instance == null)</code> 也不能少，否则多个线程通过第一次检查后会各自创建实例。<code>getInstance()</code> 必须是静态方法，构造方法必须是 <code>private</code>。</p>
+</blockquote>
+
+<h2 id="解法二synchronized-懒汉式">
+<a class="anchor" href="#%E8%A7%A3%E6%B3%95%E4%BA%8Csynchronized-%E6%87%92%E6%B1%89%E5%BC%8F" aria-hidden="true"><span class="octicon octicon-link"></span></a>解法二：synchronized 懒汉式</h2>
+
+<p>懒汉式在第一次调用 <code>getInstance()</code> 时才创建实例。给静态获取方法或同步代码块加锁，保证多个线程同时首次访问时只有一个线程创建实例。</p>
+
+<p>两种写法都锁住 <code>Singleton.class</code>，简单直观，但每次获取实例都需要获取锁，并发度高时性能不如双重检查锁。</p>
+
+<div class="language-java highlighter-shiki"><pre class="shiki light-plus" style="background-color:#FFFFFF;color:#000000" tabindex="0"><code><span class="line"><span style="color:#0000FF">class</span><span style="color:#267F99"> Singleton</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#0000FF">    private</span><span style="color:#0000FF"> static</span><span style="color:#267F99"> Singleton</span><span style="color:#001080"> instance</span><span style="color:#000000">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">    private</span><span style="color:#795E26"> Singleton</span><span style="color:#000000">() {}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">    public</span><span style="color:#0000FF"> static</span><span style="color:#0000FF"> synchronized</span><span style="color:#267F99"> Singleton</span><span style="color:#795E26"> getInstance</span><span style="color:#000000">() {</span></span>
+<span class="line"><span style="color:#AF00DB">        if</span><span style="color:#000000"> (instance == </span><span style="color:#0000FF">null</span><span style="color:#000000">) {</span></span>
+<span class="line"><span style="color:#000000">            instance = </span><span style="color:#AF00DB">new</span><span style="color:#795E26"> Singleton</span><span style="color:#000000">();</span></span>
+<span class="line"><span style="color:#000000">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#AF00DB">        return</span><span style="color:#000000"> instance;</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"><span style="color:#000000">}</span></span>
+<span class="line"></span></code></pre></div>
+
+<div class="language-java highlighter-shiki"><pre class="shiki light-plus" style="background-color:#FFFFFF;color:#000000" tabindex="0"><code><span class="line"><span style="color:#0000FF">class</span><span style="color:#267F99"> Singleton</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#0000FF">    private</span><span style="color:#0000FF"> static</span><span style="color:#267F99"> Singleton</span><span style="color:#001080"> instance</span><span style="color:#000000">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">    private</span><span style="color:#795E26"> Singleton</span><span style="color:#000000">() {</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">    public</span><span style="color:#0000FF"> static</span><span style="color:#267F99"> Singleton</span><span style="color:#795E26"> getInstance</span><span style="color:#000000">() {</span></span>
+<span class="line"><span style="color:#0000FF">        synchronized</span><span style="color:#000000"> (</span><span style="color:#001080">Singleton</span><span style="color:#000000">.</span><span style="color:#001080">class</span><span style="color:#000000">) {</span></span>
+<span class="line"><span style="color:#AF00DB">            if</span><span style="color:#000000"> (instance == </span><span style="color:#0000FF">null</span><span style="color:#000000">) {</span></span>
+<span class="line"><span style="color:#000000">                instance = </span><span style="color:#AF00DB">new</span><span style="color:#795E26"> Singleton</span><span style="color:#000000">();</span></span>
+<span class="line"><span style="color:#000000">            }</span></span>
+<span class="line"><span style="color:#AF00DB">            return</span><span style="color:#000000"> instance;</span></span>
+<span class="line"><span style="color:#000000">        }</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"><span style="color:#000000">}</span></span>
+<span class="line"></span></code></pre></div>
+
+<blockquote>
+  <p>锁对象统一使用 <code>Singleton.class</code>，不要使用每次调用都新建的对象，否则线程之间无法互斥。</p>
+</blockquote>
+
+<h2 id="解法三饿汉式">
+<a class="anchor" href="#%E8%A7%A3%E6%B3%95%E4%B8%89%E9%A5%BF%E6%B1%89%E5%BC%8F" aria-hidden="true"><span class="octicon octicon-link"></span></a>解法三：饿汉式</h2>
+
+<p>类加载时就创建唯一实例，<code>getInstance()</code> 直接返回静态常量。JVM 保证类初始化过程只执行一次且线程安全，因此不需要额外加锁。</p>
+
+<div class="language-java highlighter-shiki"><pre class="shiki light-plus" style="background-color:#FFFFFF;color:#000000" tabindex="0"><code><span class="line"><span style="color:#0000FF">class</span><span style="color:#267F99"> Singleton</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#0000FF">    private</span><span style="color:#0000FF"> static</span><span style="color:#0000FF"> final</span><span style="color:#267F99"> Singleton</span><span style="color:#001080"> INSTANCE</span><span style="color:#000000"> = </span><span style="color:#AF00DB">new</span><span style="color:#795E26"> Singleton</span><span style="color:#000000">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">    private</span><span style="color:#795E26"> Singleton</span><span style="color:#000000">() {}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">    public</span><span style="color:#0000FF"> static</span><span style="color:#267F99"> Singleton</span><span style="color:#795E26"> getInstance</span><span style="color:#000000">() {</span></span>
+<span class="line"><span style="color:#AF00DB">        return</span><span style="color:#000000"> INSTANCE;</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"><span style="color:#000000">}</span></span>
+<span class="line"></span></code></pre></div>
+
+<blockquote>
+  <p>饿汉式不能延迟加载，即使从未调用 <code>getInstance()</code>，实例也会在类加载时创建；如果构造方法开销很大或依赖外部资源，不适合使用饿汉式。</p>
+</blockquote>
+
+<h2 id="解法四静态内部类">
+<a class="anchor" href="#%E8%A7%A3%E6%B3%95%E5%9B%9B%E9%9D%99%E6%80%81%E5%86%85%E9%83%A8%E7%B1%BB" aria-hidden="true"><span class="octicon octicon-link"></span></a>解法四：静态内部类</h2>
+
+<p>把实例放到静态内部类 <code>Holder</code> 中。外部类加载时不会加载内部类，只有第一次调用 <code>getInstance()</code> 访问 <code>Holder.INSTANCE</code> 时，JVM 才加载 <code>Holder</code> 并创建实例。</p>
+
+<p>类初始化由 JVM 保证线程安全，因此既实现了延迟加载，又不需要显式加锁。</p>
+
+<div class="language-java highlighter-shiki"><pre class="shiki light-plus" style="background-color:#FFFFFF;color:#000000" tabindex="0"><code><span class="line"><span style="color:#0000FF">class</span><span style="color:#267F99"> Singleton</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#0000FF">    private</span><span style="color:#795E26"> Singleton</span><span style="color:#000000">() {}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">    private</span><span style="color:#0000FF"> static</span><span style="color:#0000FF"> class</span><span style="color:#267F99"> Holder</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#0000FF">        private</span><span style="color:#0000FF"> static</span><span style="color:#0000FF"> final</span><span style="color:#267F99"> Singleton</span><span style="color:#001080"> INSTANCE</span><span style="color:#000000"> = </span><span style="color:#AF00DB">new</span><span style="color:#795E26"> Singleton</span><span style="color:#000000">();</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">    public</span><span style="color:#0000FF"> static</span><span style="color:#267F99"> Singleton</span><span style="color:#795E26"> getInstance</span><span style="color:#000000">() {</span></span>
+<span class="line"><span style="color:#AF00DB">        return</span><span style="color:#001080"> Holder</span><span style="color:#000000">.</span><span style="color:#001080">INSTANCE</span><span style="color:#000000">;</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"><span style="color:#000000">}</span></span>
+<span class="line"></span></code></pre></div>
+
+<blockquote>
+  <p><code>INSTANCE</code> 必须定义在静态内部类中，不能定义在外部类中，否则就变成了饿汉式；构造方法仍然要私有化。</p>
+</blockquote>
+
+<h2 id="解法五枚举单例">
+<a class="anchor" href="#%E8%A7%A3%E6%B3%95%E4%BA%94%E6%9E%9A%E4%B8%BE%E5%8D%95%E4%BE%8B" aria-hidden="true"><span class="octicon octicon-link"></span></a>解法五：枚举单例</h2>
+
+<p>枚举常量由 JVM 保证全局唯一，枚举类的初始化也是线程安全的，因此写法最简单。枚举还能防止通过反射创建新的实例，并在序列化和反序列化时保持单例。</p>
+
+<div class="language-java highlighter-shiki"><pre class="shiki light-plus" style="background-color:#FFFFFF;color:#000000" tabindex="0"><code><span class="line"><span style="color:#0000FF">enum</span><span style="color:#267F99"> Singleton</span><span style="color:#000000"> {</span></span>
+<span class="line"><span style="color:#000000">    INSTANCE;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0000FF">    public</span><span style="color:#0000FF"> static</span><span style="color:#267F99"> Singleton</span><span style="color:#795E26"> getInstance</span><span style="color:#000000">() {</span></span>
+<span class="line"><span style="color:#AF00DB">        return</span><span style="color:#000000"> INSTANCE;</span></span>
+<span class="line"><span style="color:#000000">    }</span></span>
+<span class="line"><span style="color:#000000">}</span></span>
+<span class="line"></span></code></pre></div>
+
+<blockquote>
+  <p>枚举单例在类加载时就创建实例，不属于延迟加载；如果实例初始化依赖大量资源，需要评估启动开销。</p>
+</blockquote>
+
+<h2 id="解法对比">
+<a class="anchor" href="#%E8%A7%A3%E6%B3%95%E5%AF%B9%E6%AF%94" aria-hidden="true"><span class="octicon octicon-link"></span></a>解法对比</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>写法</th>
+      <th>线程安全方式</th>
+      <th>是否延迟加载</th>
+      <th>特点</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>双重检查锁</td>
+      <td>
+<code>volatile</code> + <code>synchronized</code>
+</td>
+      <td>是</td>
+      <td>兼顾性能与延迟加载，最常用</td>
+    </tr>
+    <tr>
+      <td>synchronized 懒汉式</td>
+      <td>方法或代码块加锁</td>
+      <td>是</td>
+      <td>写法简单，每次获取都加锁</td>
+    </tr>
+    <tr>
+      <td>饿汉式</td>
+      <td>类初始化保证</td>
+      <td>否</td>
+      <td>简单、天然线程安全</td>
+    </tr>
+    <tr>
+      <td>静态内部类</td>
+      <td>类初始化保证</td>
+      <td>是</td>
+      <td>延迟加载且无需显式加锁</td>
+    </tr>
+    <tr>
+      <td>枚举单例</td>
+      <td>枚举类初始化保证</td>
+      <td>否</td>
+      <td>简洁，防反射和序列化破坏</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="相似题目">
+<a class="anchor" href="#%E7%9B%B8%E4%BC%BC%E9%A2%98%E7%9B%AE" aria-hidden="true"><span class="octicon octicon-link"></span></a>相似题目</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>题目链接</th>
+      <th>难度</th>
+      <th>考察内容</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/blog/2020/50659901">设计模式-单例模式</a></td>
+      <td>简单</td>
+      <td>单例模式的各种写法</td>
+    </tr>
+  </tbody>
+</table>
+
+    
+
+<footer class="post-nav-footer">
+  <nav class="post-navigation" aria-label="相邻文章">
+    <a
+      class="post-navigation-link post-navigation-prev"
+      href="/blog/2027/43929641" 
+      rel="prev"
+    >
+      <span class="post-navigation-label">
+        <i class="theme-icon theme_arrow-left" aria-hidden="true"></i>上一题
+      </span>
+      <span class="post-navigation-title">补充题 L 132. 从链表尾部按 K 个一组反转</span>
+    </a>
+    <a
+      class="post-navigation-link post-navigation-next"
+      href="/blog/2027/74219358" 
+      rel="next"
+    >
+      <span class="post-navigation-label">
+        下一题<i class="theme-icon theme_arrow-right" aria-hidden="true"></i>
+      </span>
+      <span class="post-navigation-title">补充题 L 134. 手写阻塞队列（手写生产者消费者模型）</span>
+    </a>
+  </nav>
+</footer>
+
+    <section class="post-copyright" aria-labelledby="post-copyright-title">
+  <div class="post-copyright-title" id="post-copyright-title">转载与许可</div>
+  <div class="post-copyright-details">
+    <div class="post-copyright-author">
+      <strong class="post-copyright-meta">作者</strong>
+      <span class="post-copyright-content">
+        <a href="/blog/" rel="author">HGNULB</a>
+      </span>
+    </div>
+    <div class="post-copyright-type">
+      <strong class="post-copyright-meta">链接</strong>
+      <span class="post-copyright-content">
+        <a href="https://hgnulb.github.io/blog/2027/51066831">
+          https://hgnulb.github.io/blog/2027/51066831
+        </a>
+      </span>
+    </div>
+    <div class="post-copyright-notice">
+      <strong class="post-copyright-meta">许可</strong>
+      <span class="post-copyright-content">
+        本博客所有文章除特别声明外，均采用
+        <a
+          href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans"
+          rel="license noopener noreferrer"
+          target="_blank"
+        >CC BY-NC-SA 4.0</a>
+        许可协议，转载请注明出处！
+      </span>
+    </div>
+  </div>
+</section>
+
+  </div>
+</article>
+
+    </div>
+    
+
+
+  <aside class="sidebar sidebar-toc-panel" aria-label="文章目录侧栏">
+    <div class="sidebar-content">
+      <button
+        class="sidebar-collapse-toggle"
+        type="button"
+        aria-label="收起文章目录"
+        title="收起文章目录"
+        aria-controls="sidebar-toc-content"
+        aria-expanded="true"
+        data-sidebar-toc-toggle
+      >
+        <i class="theme-icon theme_caret-down theme-icon-16" aria-hidden="true"></i>
+      </button>
+      
+  
+  
+  
+    <div class="sidebar-toc" id="sidebar-toc-content">
+      <div class="sidebar-toc-title">
+        <i class="theme-icon theme_book-open theme-icon-16 theme-icon-body" aria-hidden="true"></i>
+        <span>文章目录</span>
+      </div>
+      <nav id="sidebar-table-of-contents" aria-label="文章目录"><ol id="markdown-toc" class="markdown-toc">
+<li class="markdown-toc-entry markdown-toc-h2"><a href="#题目描述">题目描述</a></li>
+<li class="markdown-toc-entry markdown-toc-h2"><a href="#题意分析">题意分析</a></li>
+<li class="markdown-toc-entry markdown-toc-h2"><a href="#解法一双重检查锁推荐">解法一：双重检查锁（推荐）</a></li>
+<li class="markdown-toc-entry markdown-toc-h2"><a href="#解法二synchronized-懒汉式">解法二：synchronized 懒汉式</a></li>
+<li class="markdown-toc-entry markdown-toc-h2"><a href="#解法三饿汉式">解法三：饿汉式</a></li>
+<li class="markdown-toc-entry markdown-toc-h2"><a href="#解法四静态内部类">解法四：静态内部类</a></li>
+<li class="markdown-toc-entry markdown-toc-h2"><a href="#解法五枚举单例">解法五：枚举单例</a></li>
+<li class="markdown-toc-entry markdown-toc-h2"><a href="#解法对比">解法对比</a></li>
+<li class="markdown-toc-entry markdown-toc-h2"><a href="#相似题目">相似题目</a></li>
+</ol></nav>
+    </div>
+  
+
+    </div>
+  </aside>
+
+
+  </main>
+  
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p class="copyright">
+      Copyright ©2017-2027
+      <a href="/blog/">走在修行的大街上</a>
+      All rights reserved
+    </p>
+    <p id="sitetime" class="site-time" data-created="2017-12-26"></p>
+    
+      <div class="footer-stats" data-busuanzi>
+        
+        <p id="busuanzi_container_page_pv">
+          本文阅读量<span id="busuanzi_value_page_pv"></span>次
+        </p>
+        
+        
+        <p id="busuanzi_container_site_pv">
+          本站访问量<span id="busuanzi_value_site_pv"></span>次
+        </p>
+        
+        
+        <p id="busuanzi_container_site_uv">
+          本站访客数<span id="busuanzi_value_site_uv"></span>人
+        </p>
+      </div>
+    
+  </div>
+  <button
+    class="back-to-top"
+    type="button"
+    aria-label="回到顶部"
+    title="返回顶部"
+  >
+    <i class="emoji xhs_emoji_xhs_29" aria-hidden="true"></i>
+  </button>
+</footer>
+
+</div>
+
+
+<script type="module" src="/blog/assets/js/blog.bundle.min.js?v=3698a04ff09a"></script>
+
+
+  </body>
+</html>
